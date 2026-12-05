@@ -1,0 +1,7 @@
+.env
+*.log
+target/
+.idea/
+.vscode/
+backups/
+docs/.obsidian/workspace*.json
