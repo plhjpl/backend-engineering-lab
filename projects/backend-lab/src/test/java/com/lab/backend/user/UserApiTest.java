@@ -18,14 +18,19 @@ import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
+import org.springframework.transaction.annotation.Transactional;
 
 /**
  * 사용자 API를 HTTP 수준에서 검증한다. MockMvc는 실제 포트를 열지 않고
  * DispatcherServlet에 요청을 넣어 Controller → Service → Repository 전체를 실행한다.
- * 저장소가 테스트 사이에 공유되므로 테스트마다 다른 이메일을 쓴다.
+ *
+ * 3주차부터 실제 PostgreSQL(lab-postgres)을 쓴다. @Transactional로 테스트마다 롤백해서
+ * 실습 DB에 데이터가 남지 않는다(MockMvc는 같은 스레드에서 실행되므로 롤백이 적용된다).
+ * 4주차에 Testcontainers로 바꿔 Docker만 있으면 어디서나 돌게 한다.
  */
 @SpringBootTest
 @AutoConfigureMockMvc
+@Transactional
 class UserApiTest {
 
     private static final MediaType PROBLEM_JSON = MediaType.APPLICATION_PROBLEM_JSON;

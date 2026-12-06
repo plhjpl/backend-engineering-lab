@@ -7,6 +7,7 @@ import jakarta.servlet.http.HttpServletRequest;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.HttpStatusCode;
@@ -85,6 +86,19 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
     public ProblemDetail handleDuplicateEmail(DuplicateEmailException ex, HttpServletRequest request) {
         ProblemDetail problem = ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT, ex.getMessage());
         problem.setTitle("Duplicate email");
+        return withInstance(problem, request);
+    }
+
+    /**
+     * DB 제약 조건 위반(유니크 인덱스 등) → 409.
+     * 애플리케이션 검사를 동시에 통과한 요청이 DB에서 막힌 경우다. 제약 이름·SQL은 응답에 넣지 않는다.
+     */
+    @ExceptionHandler(DataIntegrityViolationException.class)
+    public ProblemDetail handleDataIntegrity(DataIntegrityViolationException ex, HttpServletRequest request) {
+        log.warn("DB 제약 조건 위반: {}", ex.getMostSpecificCause().getMessage());
+        ProblemDetail problem = ProblemDetail.forStatusAndDetail(
+                HttpStatus.CONFLICT, "다른 데이터와 충돌합니다(중복 등)");
+        problem.setTitle("Data conflict");
         return withInstance(problem, request);
     }
 

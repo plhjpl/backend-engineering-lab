@@ -1,22 +1,22 @@
 package com.lab.backend.user;
 
-import java.util.List;
 import java.util.Optional;
 
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
+
 /**
- * 저장소 계약(interface). Service는 이 인터페이스에만 의존하므로
- * 구현을 메모리 → DB(JPA)로 바꿔도 Service 코드는 그대로다.
+ * Spring Data JPA가 실행 시점에 구현체를 만들어 준다.
+ * save, findById, findAll, existsById, deleteById 등은 JpaRepository가 기본 제공한다.
  */
-public interface UserRepository {
+public interface UserRepository extends JpaRepository<User, Long> {
 
-    User save(String name, String email);
-
-    Optional<User> findById(Long id);
-
-    List<User> findAll();
-
-    /** 이메일로 찾는다(대소문자 무시). 중복 검사에 쓴다. */
-    Optional<User> findByEmail(String email);
-
-    boolean deleteById(Long id);
+    /**
+     * 이메일로 찾는다(대소문자 무시).
+     * 메서드 이름 쿼리(findByEmailIgnoreCase)는 upper(email)로 비교해서
+     * V1의 lower(email) 유니크 인덱스를 못 탄다. 인덱스와 같은 식을 쓰도록 직접 적는다.
+     */
+    @Query("select u from User u where lower(u.email) = lower(:email)")
+    Optional<User> findByEmailLower(@Param("email") String email);
 }

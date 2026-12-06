@@ -1,6 +1,20 @@
 spring:
   application:
     name: backend-lab
+  # infra/.env(POSTGRES_PASSWORD=...)를 설정 파일로 읽는다. 프로젝트 폴더에서 실행할 때 기준 경로.
+  # 컨테이너 실행(4주차)에서는 환경 변수 SPRING_DATASOURCE_* 가 이 값보다 우선한다.
+  config:
+    import: optional:file:../../infra/.env[.properties]
+  datasource:
+    url: jdbc:postgresql://localhost:5432/backend_lab
+    username: labuser
+    password: ${POSTGRES_PASSWORD}
+  jpa:
+    hibernate:
+      ddl-auto: validate   # 테이블은 Flyway가 만든다. Hibernate는 Entity와 스키마가 맞는지 검사만 한다.
+    open-in-view: false    # 트랜잭션 밖(뷰 렌더링 중)에서 지연 로딩 쿼리가 나가지 않게 끈다.
+  flyway:
+    enabled: true          # 시작할 때 db/migration의 V*.sql을 순서대로 적용한다.
 
 server:
   port: 8081          # 8080은 이 PC의 ubuntu-nginx-web이 사용 중
@@ -10,3 +24,7 @@ management:
     web:
       exposure:
         include: health,info
+
+logging:
+  level:
+    org.hibernate.SQL: debug   # 실행되는 SQL을 로그로 본다(학습용).
