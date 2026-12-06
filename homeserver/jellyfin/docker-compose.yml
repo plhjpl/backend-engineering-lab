@@ -1,0 +1,42 @@
+# Jellyfin - NucBox_K12 (Windows 11 + WSL2 + Docker Desktop)
+# 1차 구성: CPU / Direct Play 중심. AMD GPU 장치 전달 없음 (설계서 2장, 8장)
+# 미디어 경로는 .env 의 MEDIA_ROOT 로 바꾼다 (외장 HDD 연결 시 M:/Media)
+services:
+  jellyfin:
+    image: jellyfin/jellyfin:${JELLYFIN_TAG:-latest}
+    container_name: jellyfin
+    restart: unless-stopped
+    environment:
+      TZ: Asia/Seoul
+    ports:
+      - "8096:8096/tcp"
+      - "7359:7359/udp"
+    volumes:
+      - type: bind
+        source: ./config
+        target: /config
+      - type: bind
+        source: ./cache
+        target: /cache
+      - type: bind
+        source: ${MEDIA_ROOT:-D:/Media}/Movies
+        target: /media/movies
+        read_only: true
+      - type: bind
+        source: ${MEDIA_ROOT:-D:/Media}/TV
+        target: /media/tv
+        read_only: true
+      - type: bind
+        source: ${MEDIA_ROOT:-D:/Media}/Music
+        target: /media/music
+        read_only: true
+      - type: bind
+        source: ${MEDIA_ROOT:-D:/Media}/HomeVideos
+        target: /media/homevideos
+        read_only: true
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:8096/health"]
+      interval: 1m
+      timeout: 10s
+      retries: 3
+      start_period: 1m

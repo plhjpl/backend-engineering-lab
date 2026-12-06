@@ -1,0 +1,5 @@
+config/
+cache/
+backup/
+.env
+install.log
