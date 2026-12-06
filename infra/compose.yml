@@ -35,7 +35,29 @@ services:
       timeout: 3s
       retries: 5
 
-  # 4주차에 backend 서비스(profile: app)를 추가한다.
+  # 앱 컨테이너. 프로파일 app일 때만 뜬다: docker compose --profile app up -d --build
+  # (DB·Redis만 쓰고 앱은 IDE·mvnw로 실행할 때는 프로파일 없이 up)
+  backend:
+    profiles: ["app"]
+    build: ../projects/backend-lab
+    image: lab/backend-lab:dev
+    container_name: lab-backend
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy   # DB가 healthy가 된 뒤에 시작
+      redis:
+        condition: service_healthy
+    environment:
+      # 컨테이너 안에서 localhost는 자기 자신이다. 다른 컨테이너는 서비스 이름으로 찾는다.
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/backend_lab
+      SPRING_DATASOURCE_USERNAME: labuser
+      SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD 필요}
+      SPRING_DATA_REDIS_HOST: redis
+      TZ: Asia/Seoul
+    ports:
+      - "127.0.0.1:8081:8081"
+    mem_limit: 768m
 
 volumes:
   postgres_data:

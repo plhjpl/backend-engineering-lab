@@ -1,0 +1,7 @@
+# 빌드 컨텍스트에서 뺄 것: 빌드 결과물, IDE, 요청 예시, 비밀 파일
+target/
+.idea/
+.vscode/
+http/
+*.log
+.env
