@@ -3,6 +3,8 @@ package com.lab.backend.user;
 import java.net.URI;
 import java.util.List;
 
+import jakarta.validation.Valid;
+
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -31,9 +33,9 @@ public class UserController {
         this.userService = userService;
     }
 
-    /** 생성: 201 Created + Location 헤더(새 리소스 주소) */
+    /** 생성: 201 Created + Location 헤더. 입력 오류 400, 이메일 중복 409 */
     @PostMapping
-    public ResponseEntity<UserResponse> create(@RequestBody UserCreateRequest request) {
+    public ResponseEntity<UserResponse> create(@Valid @RequestBody UserCreateRequest request) {
         UserResponse created = userService.create(request);
         URI location = ServletUriComponentsBuilder.fromCurrentRequest()
                 .path("/{id}")
@@ -54,9 +56,10 @@ public class UserController {
         return userService.get(id);
     }
 
-    /** 수정: 200, 없으면 404 */
+    /** 수정: 200. 입력 오류 400, 없으면 404, 이메일 중복 409 */
     @PutMapping("/{id}")
-    public UserResponse update(@PathVariable Long id, @RequestBody UserUpdateRequest request) {
+    public UserResponse update(@PathVariable Long id,
+                               @Valid @RequestBody UserUpdateRequest request) {
         return userService.update(id, request);
     }
 

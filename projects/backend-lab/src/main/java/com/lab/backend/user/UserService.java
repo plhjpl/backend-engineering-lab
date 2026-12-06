@@ -23,6 +23,7 @@ public class UserService {
     }
 
     public UserResponse create(UserCreateRequest request) {
+        validateEmailNotTaken(request.email(), null);
         User user = userRepository.save(request.name(), request.email());
         return UserResponse.from(user);
     }
@@ -39,6 +40,7 @@ public class UserService {
 
     public UserResponse update(Long id, UserUpdateRequest request) {
         User user = findUser(id);
+        validateEmailNotTaken(request.email(), id);
         user.update(request.name(), request.email());
         return UserResponse.from(user);
     }
@@ -47,6 +49,19 @@ public class UserService {
         if (!userRepository.deleteById(id)) {
             throw new UserNotFoundException(id);
         }
+    }
+
+    /**
+     * 이메일 중복 검사. 수정할 때는 자기 자신(selfId)이 쓰던 이메일은 허용한다.
+     * 주의: "검사 후 저장"은 동시에 두 요청이 오면 둘 다 통과할 수 있다(경쟁 조건).
+     * 3주차 DB 전환 때 UNIQUE 제약으로 최종 방어한다.
+     */
+    private void validateEmailNotTaken(String email, Long selfId) {
+        userRepository.findByEmail(email)
+                .filter(existing -> !existing.getId().equals(selfId))
+                .ifPresent(existing -> {
+                    throw new DuplicateEmailException(email);
+                });
     }
 
     private User findUser(Long id) {

@@ -15,5 +15,8 @@ public interface UserRepository {
 
     List<User> findAll();
 
+    /** 이메일로 찾는다(대소문자 무시). 중복 검사에 쓴다. */
+    Optional<User> findByEmail(String email);
+
     boolean deleteById(Long id);
 }

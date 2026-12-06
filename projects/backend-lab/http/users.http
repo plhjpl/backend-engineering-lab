@@ -27,3 +27,35 @@ DELETE http://localhost:8081/api/users/2
 
 ### 7. 없는 사용자 → 404
 GET http://localhost:8081/api/users/999
+
+### ── 3단계: 검증·에러 응답 (모두 application/problem+json) ──
+
+### 8. 빈 이름 + 잘못된 이메일 → 400, errors 배열에 필드별 사유
+POST http://localhost:8081/api/users
+Content-Type: application/json
+
+{ "name": "", "email": "not-an-email" }
+
+### 9. 필드 누락 → 400
+POST http://localhost:8081/api/users
+Content-Type: application/json
+
+{}
+
+### 10. 이메일 중복(대소문자만 다름) → 409 (1번 실행 후)
+POST http://localhost:8081/api/users
+Content-Type: application/json
+
+{ "name": "홍", "email": "HONG@example.com" }
+
+### 11. 깨진 JSON → 400
+POST http://localhost:8081/api/users
+Content-Type: application/json
+
+{broken
+
+### 12. 숫자가 아닌 id → 400
+GET http://localhost:8081/api/users/abc
+
+### 13. 허용되지 않은 메서드 → 405
+PATCH http://localhost:8081/api/users/1
