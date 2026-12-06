@@ -3,6 +3,7 @@ package com.lab.backend;
 import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.boot.testcontainers.service.connection.ServiceConnection;
 import org.springframework.context.annotation.Bean;
+import org.testcontainers.containers.GenericContainer;
 import org.testcontainers.postgresql.PostgreSQLContainer;
 
 /**
@@ -19,5 +20,12 @@ public class TestcontainersConfiguration {
     @ServiceConnection
     PostgreSQLContainer postgres() {
         return new PostgreSQLContainer("postgres:17");
+    }
+
+    /** Redis 전용 모듈 없이 범용 컨테이너로 띄우고, name="redis"로 연결 정보 종류를 알려 준다. */
+    @Bean
+    @ServiceConnection(name = "redis")
+    GenericContainer<?> redis() {
+        return new GenericContainer<>("redis:7").withExposedPorts(6379);
     }
 }

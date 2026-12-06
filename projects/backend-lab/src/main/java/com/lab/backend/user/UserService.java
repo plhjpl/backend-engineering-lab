@@ -2,10 +2,13 @@ package com.lab.backend.user;
 
 import java.util.List;
 
+import org.springframework.cache.annotation.CacheEvict;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.lab.backend.common.config.CacheConfig;
 import com.lab.backend.user.dto.UserCreateRequest;
 import com.lab.backend.user.dto.UserResponse;
 import com.lab.backend.user.dto.UserUpdateRequest;
@@ -31,6 +34,8 @@ public class UserService {
         return UserResponse.from(user);
     }
 
+    /** 단건 조회는 Redis에 캐시한다. 두 번째 요청부터 DB를 거치지 않는다(키: id). */
+    @Cacheable(cacheNames = CacheConfig.USERS, key = "#id")
     public UserResponse get(Long id) {
         return UserResponse.from(findUser(id));
     }
@@ -43,6 +48,7 @@ public class UserService {
 
     /** save()를 부르지 않는다. 조회한 Entity를 바꾸면 커밋 시점에 UPDATE가 나간다. */
     @Transactional
+    @CacheEvict(cacheNames = CacheConfig.USERS, key = "#id")   // 바뀐 사용자는 캐시에서 지운다
     public UserResponse update(Long id, UserUpdateRequest request) {
         User user = findUser(id);
         validateEmailNotTaken(request.email(), id);
@@ -51,6 +57,7 @@ public class UserService {
     }
 
     @Transactional
+    @CacheEvict(cacheNames = CacheConfig.USERS, key = "#id")
     public void delete(Long id) {
         if (!userRepository.existsById(id)) {
             throw new UserNotFoundException(id);
