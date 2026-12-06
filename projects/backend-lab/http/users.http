@@ -1,0 +1,29 @@
+### 1. 사용자 생성 → 201, Location 헤더 확인
+POST http://localhost:8081/api/users
+Content-Type: application/json
+
+{ "name": "홍길동", "email": "hong@example.com" }
+
+### 2. 한 명 더 생성
+POST http://localhost:8081/api/users
+Content-Type: application/json
+
+{ "name": "김철수", "email": "kim@example.com" }
+
+### 3. 목록 조회 → 200
+GET http://localhost:8081/api/users
+
+### 4. 단건 조회 → 200
+GET http://localhost:8081/api/users/1
+
+### 5. 수정 → 200
+PUT http://localhost:8081/api/users/1
+Content-Type: application/json
+
+{ "name": "홍길동", "email": "gildong@example.com" }
+
+### 6. 삭제 → 204
+DELETE http://localhost:8081/api/users/2
+
+### 7. 없는 사용자 → 404
+GET http://localhost:8081/api/users/999
