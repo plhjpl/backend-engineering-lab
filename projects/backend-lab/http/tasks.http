@@ -1,0 +1,35 @@
+### 사전 준비: users.http 1번으로 사용자(id=?)를 만든 뒤 아래 {{userId}}를 그 값으로 바꾼다.
+@userId = 1
+
+### 1. 업무 생성 → 201
+POST http://localhost:8081/api/users/{{userId}}/tasks
+Content-Type: application/json
+
+{ "title": "주간 보고서", "description": "3주차 정리", "dueDate": "2026-12-31" }
+
+### 2. 사용자별 목록 (기본: 20개, 최신순)
+GET http://localhost:8081/api/users/{{userId}}/tasks
+
+### 3. 페이지·정렬 지정
+GET http://localhost:8081/api/users/{{userId}}/tasks?page=0&size=2&sort=title,asc
+
+### 4. 전체 업무 목록(작성자 이름 포함, fetch join)
+GET http://localhost:8081/api/tasks?size=5
+
+### 5. 상태 변경 → 200
+PATCH http://localhost:8081/api/tasks/1/status
+Content-Type: application/json
+
+{ "status": "IN_PROGRESS" }
+
+### 6. 없는 상태 값 → 400
+PATCH http://localhost:8081/api/tasks/1/status
+Content-Type: application/json
+
+{ "status": "DOING" }
+
+### 7. 허용되지 않은 정렬 필드 → 400
+GET http://localhost:8081/api/users/{{userId}}/tasks?sort=user.email
+
+### 8. 삭제 → 204
+DELETE http://localhost:8081/api/tasks/1

@@ -22,7 +22,6 @@ import org.springframework.web.context.request.WebRequest;
 import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExceptionHandler;
 
 import com.lab.backend.user.DuplicateEmailException;
-import com.lab.backend.user.UserNotFoundException;
 
 /**
  * 모든 컨트롤러의 예외를 한곳에서 RFC 9457 ProblemDetail(application/problem+json)로 바꾼다.
@@ -73,11 +72,11 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
         return super.handleExceptionInternal(ex, body, headers, statusCode, request);
     }
 
-    /** 없는 사용자 → 404 */
-    @ExceptionHandler(UserNotFoundException.class)
-    public ProblemDetail handleUserNotFound(UserNotFoundException ex, HttpServletRequest request) {
+    /** 없는 리소스(사용자, 업무, ...) → 404. NotFoundException을 상속한 예외는 모두 여기로 온다. */
+    @ExceptionHandler(NotFoundException.class)
+    public ProblemDetail handleNotFound(NotFoundException ex, HttpServletRequest request) {
         ProblemDetail problem = ProblemDetail.forStatusAndDetail(HttpStatus.NOT_FOUND, ex.getMessage());
-        problem.setTitle("User not found");
+        problem.setTitle(ex.getTitle());
         return withInstance(problem, request);
     }
 
