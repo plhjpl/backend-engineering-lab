@@ -1,0 +1,12 @@
+spring:
+  application:
+    name: backend-lab
+
+server:
+  port: 8081          # 8080은 이 PC의 ubuntu-nginx-web이 사용 중
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info

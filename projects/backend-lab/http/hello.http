@@ -1,0 +1,8 @@
+### 기본 호출
+GET http://localhost:8081/hello
+
+### 이름 전달 (쿼리 파라미터)
+GET http://localhost:8081/hello?name=lab
+
+### 헬스 체크 (Actuator)
+GET http://localhost:8081/actuator/health
