@@ -8,6 +8,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.context.annotation.Import;
 import org.springframework.data.domain.PageRequest;
 
 import jakarta.persistence.EntityManager;
@@ -15,6 +16,7 @@ import jakarta.persistence.EntityManagerFactory;
 
 import org.springframework.transaction.annotation.Transactional;
 
+import com.lab.backend.TestcontainersConfiguration;
 import com.lab.backend.task.dto.TaskResponse;
 import com.lab.backend.user.User;
 import com.lab.backend.user.UserRepository;
@@ -24,6 +26,7 @@ import com.lab.backend.user.UserRepository;
  * 사용자 5명이 업무를 1개씩 가진 상태에서 업무 목록 + 작성자 이름을 만든다.
  */
 @SpringBootTest(properties = "spring.jpa.properties.hibernate.generate_statistics=true")
+@Import(TestcontainersConfiguration.class)
 @Transactional
 class TaskNPlusOneTest {
 
@@ -53,8 +56,8 @@ class TaskNPlusOneTest {
         taskRepository.findAll(PageRequest.of(0, 20)).map(TaskResponse::from).getContent();
 
         // 업무 목록 1번 + 사용자 5번(업무마다 getUser().getName()에서 LAZY 로딩)
-        // (다른 데이터가 DB에 있을 수 있으므로 "적어도" 1 + 5)
-        assertThat(stats.getPrepareStatementCount()).isGreaterThanOrEqualTo(1 + USERS);
+        // Testcontainers의 빈 DB라 정확히 1 + 5
+        assertThat(stats.getPrepareStatementCount()).isEqualTo(1 + USERS);
     }
 
     @Test

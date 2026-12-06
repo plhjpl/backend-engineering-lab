@@ -8,7 +8,7 @@ spring:
   datasource:
     url: jdbc:postgresql://localhost:5432/backend_lab
     username: labuser
-    password: ${POSTGRES_PASSWORD}
+    password: ${POSTGRES_PASSWORD:}   # .env가 없으면(CI·테스트) 빈 값. 실제 접속 정보는 환경 변수나 Testcontainers가 준다.
   jpa:
     hibernate:
       ddl-auto: validate   # 테이블은 Flyway가 만든다. Hibernate는 Entity와 스키마가 맞는지 검사만 한다.
