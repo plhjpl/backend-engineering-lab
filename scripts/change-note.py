@@ -188,11 +188,37 @@ def update_hub():
         todo = " ⚠️보완 필요" if TODO in t else ""
         q = quiz.group(1).strip() if quiz else "pending"
         lines.append(f"- [[{p.stem}]] — {title.group(1) if title else p.stem} (퀴즈: {q}){todo}")
+    update_index()
     hub = HUB.read_text(encoding="utf-8")
     new = re.sub(r"(<!-- changes:begin -->\n).*?(<!-- changes:end -->)",
                  lambda m: m.group(1) + "\n".join(lines) + "\n" + m.group(2), hub, flags=re.S)
     if new != hub:
         HUB.write_text(new, encoding="utf-8")
+
+
+def update_index():
+    """위키 lint는 모든 페이지가 index.md에 있어야 한다 → Backend Lab 블록을 다시 쓴다."""
+    index = VAULT / "wiki" / "index.md"
+    if not index.exists():
+        return
+    notes = sorted(p.stem for p in NOTES.glob("*.md"))
+    quizzes = sorted((p.stem for p in (AREA / "퀴즈").glob("*.md")), reverse=True) if (AREA / "퀴즈").is_dir() else []
+    block = [
+        "## Backend Lab (학습 실습)",
+        "`~/lab` 실습 저장소의 커밋별 변경 노트와 주간 퀴즈(`wiki/backend-lab/`). 스크립트가 갱신하는 블록.",
+        f"- [[00_backend-lab-허브]] — 운영 방식·Git 명령·보완할 개념·퀴즈·변경 노트 목록 (변경 노트 {len(notes)}건)",
+        "- 변경 노트: " + " · ".join(f"[[{n}]]" for n in notes),
+    ]
+    if quizzes:
+        block.append("- 퀴즈: " + " · ".join(f"[[{q}]]" for q in quizzes))
+    body = "<!-- backend-lab:begin -->\n" + "\n".join(block) + "\n<!-- backend-lab:end -->"
+    t = index.read_text(encoding="utf-8")
+    if "<!-- backend-lab:begin -->" in t:
+        new = re.sub(r"<!-- backend-lab:begin -->.*?<!-- backend-lab:end -->", lambda m: body, t, flags=re.S)
+    else:
+        new = re.sub(r"(\n## Climbing)", lambda m: "\n" + body + "\n" + m.group(1), t, count=1)
+    if new != t:
+        index.write_text(new, encoding="utf-8")
 
 
 def main(argv):
