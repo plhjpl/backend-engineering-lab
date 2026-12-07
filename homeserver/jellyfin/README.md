@@ -12,6 +12,7 @@ Galaxy S23 / PC / Smart TV
                                           ├─ /media/* (읽기 전용) → MEDIA_ROOT (현재 D:\Media, 추후 M:\Media)
                                           └─ /media/nas/{movies,tv,musicvideos} (읽기 전용)
                                                → Synology \\NAS\video\.jellyfin (하드링크 트리, SMB3, Tailscale 경유)
+                                          └─ /media/nas-music (읽기 전용) → Synology \\NAS\music (원본 그대로)
 ```
 
 | 항목 | 값 |
@@ -20,7 +21,7 @@ Galaxy S23 / PC / Smart TV
 | 이미지 | `jellyfin/jellyfin:latest` (설치 시점 12.4.0) |
 | 내부 접속 | `http://<NUC-LAN-IP>:8096` |
 | 외부 접속 | `https://<host>.<tailnet>.ts.net/` (Tailscale Serve, tailnet only) |
-| NAS 동영상 | Docker CIFS 볼륨 `jellyfin_nas_jellyfin` → `/media/nas`, 라이브러리 "NAS 영화"·"NAS TV"·"NAS 뮤직비디오" |
+| NAS 동영상 | Docker CIFS 볼륨 `jellyfin_nas_jellyfin` → `/media/nas`, 라이브러리 "NAS 영화"·"NAS TV"·"NAS 뮤직비디오" / 볼륨 `jellyfin_nas_music` → `/media/nas-music`, 라이브러리 "NAS 음악" |
 | 백업 | `scripts/backup.ps1` → `D:\Docker\jellyfin\backup\<yyyyMMdd_HHmm>` |
 
 ## 설치
@@ -77,6 +78,11 @@ scripts/nas-video.sh status    # 마운트·라이브러리·스캔 상태
 - `[JTBC]` 같은 채널 태그는 쇼 이름에서 빼고, 띄어쓰기만 다른 쇼 이름은 가장 많이 쓰인 표기로 합친다. 같은 회차가 두 번 있으면 `[2]`.
 - 자막(`.srt/.smi/.ass…`)은 영상 이름에 맞춰 같이 링크. 2026-12-07 결과: 영화 160, TV 1,293(쇼 174), 뮤비 433, 제외 5, 자막 195.
 
+음악 (2026-12-07)
+- NAS `music` 공유폴더(48GB, mp3 4,886 + flac 507)를 원본 그대로 `/media/nas-music`에 마운트, 라이브러리 "NAS 음악"(music). 음악은 파일 태그(아티스트·앨범)로 정리되므로 하드링크 트리가 필요 없다.
+- 권한: `sudo sh jellyfin-nas/create-jellyfin-user.sh jellyfin music` — 계정이 있고 비밀번호 파일이 없으면 비밀번호는 그대로 두고 권한만 추가.
+- 알려진 점: 일부 폴더명이 CP949로 저장돼 폴더 보기에서 깨질 수 있음(곡·앨범명은 태그 기준). `[FLAC+MP3]` 폴더는 같은 곡이 두 형식으로 있어 중복 표시. `video` 안의 음악 폴더 2개는 미포함.
+
 운영 메모
 - 비밀번호를 바꾸려면 `.env`의 `NAS_SMB_PASS`를 비우고 `prepare` → NAS sudo 스크립트 → `docker compose down && docker volume rm jellyfin_nas_video && docker compose up -d` (CIFS 옵션은 볼륨 생성 시 고정).
 - NAS가 꺼져 있거나 Tailscale이 끊기면 마운트 실패로 **컨테이너가 시작되지 않는다** → 헬스체크 `jellyfin-ct`/`jellyfin-http`(매일 08:10)로 감지, NAS 복구 후 `docker start jellyfin`.
@@ -105,6 +111,7 @@ scripts/nas-video.sh status    # 마운트·라이브러리·스캔 상태
 | 15 | 실시간 감시·챕터·트릭플레이 이미지 끔 | 2TB를 SMB로 전부 읽는 썸네일 추출은 CPU·네트워크 부하가 큼 | — |
 | 16 | 원본 재정리 대신 **하드링크 트리**로 영화/TV/뮤비 분리 | 맨 위에 1,100여 개 회차 파일이 영화와 섞여 있어 폴더 지정만으로는 분리 불가. NAS의 Plex 등이 같은 원본을 쓰므로 이동·이름변경 금지. 같은 btrfs 공유폴더라 하드링크는 용량 0, `.` 폴더라 Plex·DSM 색인 제외 | 원본을 직접 정리하게 되면 트리 대신 원본 폴더를 마운트 |
 | 17 | 트리 루트를 별도 CIFS 경로(`video/.jellyfin`)로 마운트 | 컨테이너 경로에 `.`이 없어 Jellyfin 숨김 경로 규칙과 무관 | — |
+| 18 | 음악은 `music` 공유폴더를 원본 그대로 별도 볼륨으로 | 음악 라이브러리는 태그 기반이라 폴더 정리가 불필요. 볼륨을 나눠 공유폴더별 권한·장애를 분리 | NAS 불통 시 볼륨이 하나 더 늘어 기동 실패 조건도 같음 |
 
 ## 남은 작업
 - [ ] 관리자 PowerShell에서 `network.ps1` 실행(방화벽 규칙)
