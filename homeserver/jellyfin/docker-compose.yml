@@ -53,6 +53,31 @@ services:
       retries: 3
       start_period: 1m
 
+  # 한국 라디오 → Jellyfin Live TV(M3U 튜너). 재생 때마다 KBS·MBC·SBS 등의 토큰 주소를 새로 받는다 (radio/README.md)
+  radio-proxy:
+    image: python:3.12-alpine
+    container_name: radio-proxy
+    restart: unless-stopped
+    environment:
+      TZ: Asia/Seoul
+      RADIO_BASE: http://radio-proxy:8098     # Jellyfin 컨테이너가 같은 Compose 네트워크에서 접속
+      RADIO_REGIONS: ${RADIO_REGIONS:-all}    # all | main | 지역명,지역명
+      RADIO_CHECK_SEC: "3600"
+    command: ["python", "-I", "/app/radio_proxy.py"]
+    volumes:
+      - type: bind
+        source: ./radio
+        target: /app
+        read_only: true
+    ports:
+      - "127.0.0.1:8098:8098"                 # 호스트 점검용(헬스체크). LAN 에는 열지 않음
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:8098/health"]
+      interval: 5m
+      timeout: 10s
+      retries: 2
+      start_period: 2m
+
 # CIFS 옵션은 볼륨을 처음 만들 때 저장된다. NAS 주소·계정·비밀번호를 바꾸면
 #   docker compose down && docker volume rm jellyfin_nas_jellyfin && docker compose up -d
 # NAS에 닿지 않으면 컨테이너가 시작되지 않는다(마운트 실패) → 헬스체크 jellyfin-ct 로 감지.

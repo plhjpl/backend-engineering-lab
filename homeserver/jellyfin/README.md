@@ -22,6 +22,8 @@ Galaxy S23 / PC / Smart TV
 | 내부 접속 | `http://<NUC-LAN-IP>:8096` |
 | 외부 접속 | `https://<host>.<tailnet>.ts.net/` (Tailscale Serve, tailnet only) |
 | NAS 동영상 | Docker CIFS 볼륨 `jellyfin_nas_jellyfin` → `/media/nas`, 라이브러리 "NAS 영화"·"NAS TV"·"NAS 뮤직비디오" / 볼륨 `jellyfin_nas_music` → `/media/nas-music`, 라이브러리 "NAS 음악" |
+| 라디오 | 컨테이너 `radio-proxy`(같은 Compose) → Live TV 튜너 "한국 라디오" 150채널, 자동 주소 갱신 — [radio/README.md](radio/README.md) |
+| 팟캐스트 | 별도 서비스 Audiobookshelf — [../audiobookshelf](../audiobookshelf/README.md) |
 | 백업 | `scripts/backup.ps1` → `D:\Docker\jellyfin\backup\<yyyyMMdd_HHmm>` |
 
 ## 설치
@@ -111,6 +113,7 @@ scripts/nas-video.sh status    # 마운트·라이브러리·스캔 상태
 | 15 | 실시간 감시·챕터·트릭플레이 이미지 끔 | 2TB를 SMB로 전부 읽는 썸네일 추출은 CPU·네트워크 부하가 큼 | — |
 | 16 | 원본 재정리 대신 **하드링크 트리**로 영화/TV/뮤비 분리 | 맨 위에 1,100여 개 회차 파일이 영화와 섞여 있어 폴더 지정만으로는 분리 불가. NAS의 Plex 등이 같은 원본을 쓰므로 이동·이름변경 금지. 같은 btrfs 공유폴더라 하드링크는 용량 0, `.` 폴더라 Plex·DSM 색인 제외 | 원본을 직접 정리하게 되면 트리 대신 원본 폴더를 마운트 |
 | 17 | 트리 루트를 별도 CIFS 경로(`video/.jellyfin`)로 마운트 | 컨테이너 경로에 `.`이 없어 Jellyfin 숨김 경로 규칙과 무관 | — |
+| 19 | 라디오는 M3U 튜너 + 자체 중계기(`radio-proxy`) | KBS·MBC·SBS·CPBC 는 유효기간 있는 토큰 주소라 고정 M3U 로는 끊김. 중계기가 재생 때마다 발급, 매시간 점검해 죽은 채널 제외 | 방송사 API 변경 시 `/health` 503 → 수정 |
 | 18 | 음악은 `music` 공유폴더를 원본 그대로 별도 볼륨으로 | 음악 라이브러리는 태그 기반이라 폴더 정리가 불필요. 볼륨을 나눠 공유폴더별 권한·장애를 분리 | NAS 불통 시 볼륨이 하나 더 늘어 기동 실패 조건도 같음 |
 
 ## 남은 작업

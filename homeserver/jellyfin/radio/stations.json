@@ -1,0 +1,1208 @@
+{
+ "_comment": "한국 라디오 채널 목록. kind: static(고정 주소) | kbs | mbc | bsmbc | sbs | cpbc | afn(재생 때마다 방송사 API로 주소 발급). region=main 만 기본 목록에 포함(RADIO_REGIONS 로 조정). 주소 출처: 방송사 공식 온에어 페이지·API 조사(2026-12, 공개 자료 radio.bsod.kr README 참고).",
+ "stations": [
+  {
+   "id": "kbs-1r",
+   "name": "KBS 1라디오",
+   "group": "KBS",
+   "kind": "kbs",
+   "region": "main",
+   "code": "21"
+  },
+  {
+   "id": "kbs-2r",
+   "name": "KBS 해피FM (2라디오)",
+   "group": "KBS",
+   "kind": "kbs",
+   "region": "main",
+   "code": "22"
+  },
+  {
+   "id": "kbs-3r",
+   "name": "KBS 3라디오",
+   "group": "KBS",
+   "kind": "kbs",
+   "region": "main",
+   "code": "23"
+  },
+  {
+   "id": "kbs-1fm",
+   "name": "KBS 클래식FM (1FM)",
+   "group": "KBS",
+   "kind": "kbs",
+   "region": "main",
+   "code": "24"
+  },
+  {
+   "id": "kbs-2fm",
+   "name": "KBS 쿨FM (2FM)",
+   "group": "KBS",
+   "kind": "kbs",
+   "region": "main",
+   "code": "25"
+  },
+  {
+   "id": "kbs-hmj",
+   "name": "KBS 한민족방송",
+   "group": "KBS",
+   "kind": "kbs",
+   "region": "main",
+   "code": "26"
+  },
+  {
+   "id": "kbs-10-21",
+   "name": "KBS부산 1라디오",
+   "group": "KBS 지역",
+   "kind": "kbs",
+   "region": "부산",
+   "code": "10_21"
+  },
+  {
+   "id": "kbs-10-22",
+   "name": "KBS부산 해피FM",
+   "group": "KBS 지역",
+   "kind": "kbs",
+   "region": "부산",
+   "code": "10_22"
+  },
+  {
+   "id": "kbs-10-24",
+   "name": "KBS부산 클래식FM",
+   "group": "KBS 지역",
+   "kind": "kbs",
+   "region": "부산",
+   "code": "10_24"
+  },
+  {
+   "id": "kbs-11-21",
+   "name": "KBS울산 1라디오",
+   "group": "KBS 지역",
+   "kind": "kbs",
+   "region": "울산",
+   "code": "11_21"
+  },
+  {
+   "id": "kbs-20-21",
+   "name": "KBS창원 1라디오",
+   "group": "KBS 지역",
+   "kind": "kbs",
+   "region": "창원",
+   "code": "20_21"
+  },
+  {
+   "id": "kbs-20-22",
+   "name": "KBS창원 해피FM",
+   "group": "KBS 지역",
+   "kind": "kbs",
+   "region": "창원",
+   "code": "20_22"
+  },
+  {
+   "id": "kbs-20-24",
+   "name": "KBS창원 클래식FM",
+   "group": "KBS 지역",
+   "kind": "kbs",
+   "region": "창원",
+   "code": "20_24"
+  },
+  {
+   "id": "kbs-21-21",
+   "name": "KBS진주 1라디오",
+   "group": "KBS 지역",
+   "kind": "kbs",
+   "region": "진주",
+   "code": "21_21"
+  },
+  {
+   "id": "kbs-30-21",
+   "name": "KBS대구 1라디오",
+   "group": "KBS 지역",
+   "kind": "kbs",
+   "region": "대구",
+   "code": "30_21"
+  },
+  {
+   "id": "kbs-30-22",
+   "name": "KBS대구 해피FM",
+   "group": "KBS 지역",
+   "kind": "kbs",
+   "region": "대구",
+   "code": "30_22"
+  },
+  {
+   "id": "kbs-30-24",
+   "name": "KBS대구 클래식FM",
+   "group": "KBS 지역",
+   "kind": "kbs",
+   "region": "대구",
+   "code": "30_24"
+  },
+  {
+   "id": "kbs-31-21",
+   "name": "KBS안동 1라디오",
+   "group": "KBS 지역",
+   "kind": "kbs",
+   "region": "안동",
+   "code": "31_21"
+  },
+  {
+   "id": "kbs-32-21",
+   "name": "KBS포항 1라디오",
+   "group": "KBS 지역",
+   "kind": "kbs",
+   "region": "포항",
+   "code": "32_21"
+  },
+  {
+   "id": "kbs-40-21",
+   "name": "KBS광주 1라디오",
+   "group": "KBS 지역",
+   "kind": "kbs",
+   "region": "광주",
+   "code": "40_21"
+  },
+  {
+   "id": "kbs-40-22",
+   "name": "KBS광주 해피FM",
+   "group": "KBS 지역",
+   "kind": "kbs",
+   "region": "광주",
+   "code": "40_22"
+  },
+  {
+   "id": "kbs-40-24",
+   "name": "KBS광주 클래식FM",
+   "group": "KBS 지역",
+   "kind": "kbs",
+   "region": "광주",
+   "code": "40_24"
+  },
+  {
+   "id": "kbs-41-21",
+   "name": "KBS목포 1라디오",
+   "group": "KBS 지역",
+   "kind": "kbs",
+   "region": "목포",
+   "code": "41_21"
+  },
+  {
+   "id": "kbs-41-24",
+   "name": "KBS목포 클래식FM",
+   "group": "KBS 지역",
+   "kind": "kbs",
+   "region": "목포",
+   "code": "41_24"
+  },
+  {
+   "id": "kbs-43-21",
+   "name": "KBS순천 1라디오",
+   "group": "KBS 지역",
+   "kind": "kbs",
+   "region": "순천",
+   "code": "43_21"
+  },
+  {
+   "id": "kbs-50-21",
+   "name": "KBS전주 1라디오",
+   "group": "KBS 지역",
+   "kind": "kbs",
+   "region": "전주",
+   "code": "50_21"
+  },
+  {
+   "id": "kbs-50-22",
+   "name": "KBS전주 해피FM",
+   "group": "KBS 지역",
+   "kind": "kbs",
+   "region": "전주",
+   "code": "50_22"
+  },
+  {
+   "id": "kbs-50-24",
+   "name": "KBS전주 클래식FM",
+   "group": "KBS 지역",
+   "kind": "kbs",
+   "region": "전주",
+   "code": "50_24"
+  },
+  {
+   "id": "kbs-60-21",
+   "name": "KBS대전 1라디오",
+   "group": "KBS 지역",
+   "kind": "kbs",
+   "region": "대전",
+   "code": "60_21"
+  },
+  {
+   "id": "kbs-60-22",
+   "name": "KBS대전 해피FM",
+   "group": "KBS 지역",
+   "kind": "kbs",
+   "region": "대전",
+   "code": "60_22"
+  },
+  {
+   "id": "kbs-60-24",
+   "name": "KBS대전 클래식FM",
+   "group": "KBS 지역",
+   "kind": "kbs",
+   "region": "대전",
+   "code": "60_24"
+  },
+  {
+   "id": "kbs-70-21",
+   "name": "KBS청주 1라디오",
+   "group": "KBS 지역",
+   "kind": "kbs",
+   "region": "청주",
+   "code": "70_21"
+  },
+  {
+   "id": "kbs-70-22",
+   "name": "KBS청주 해피FM",
+   "group": "KBS 지역",
+   "kind": "kbs",
+   "region": "청주",
+   "code": "70_22"
+  },
+  {
+   "id": "kbs-70-24",
+   "name": "KBS청주 클래식FM",
+   "group": "KBS 지역",
+   "kind": "kbs",
+   "region": "청주",
+   "code": "70_24"
+  },
+  {
+   "id": "kbs-71-21",
+   "name": "KBS충주 1라디오",
+   "group": "KBS 지역",
+   "kind": "kbs",
+   "region": "충주",
+   "code": "71_21"
+  },
+  {
+   "id": "kbs-71-24",
+   "name": "KBS충주 클래식FM",
+   "group": "KBS 지역",
+   "kind": "kbs",
+   "region": "충주",
+   "code": "71_24"
+  },
+  {
+   "id": "kbs-80-21",
+   "name": "KBS춘천 1라디오",
+   "group": "KBS 지역",
+   "kind": "kbs",
+   "region": "춘천",
+   "code": "80_21"
+  },
+  {
+   "id": "kbs-80-22",
+   "name": "KBS춘천 해피FM",
+   "group": "KBS 지역",
+   "kind": "kbs",
+   "region": "춘천",
+   "code": "80_22"
+  },
+  {
+   "id": "kbs-80-24",
+   "name": "KBS춘천 클래식FM",
+   "group": "KBS 지역",
+   "kind": "kbs",
+   "region": "춘천",
+   "code": "80_24"
+  },
+  {
+   "id": "kbs-81-21",
+   "name": "KBS강릉 1라디오",
+   "group": "KBS 지역",
+   "kind": "kbs",
+   "region": "강릉",
+   "code": "81_21"
+  },
+  {
+   "id": "kbs-81-24",
+   "name": "KBS강릉 클래식FM",
+   "group": "KBS 지역",
+   "kind": "kbs",
+   "region": "강릉",
+   "code": "81_24"
+  },
+  {
+   "id": "kbs-82-21",
+   "name": "KBS원주 1라디오",
+   "group": "KBS 지역",
+   "kind": "kbs",
+   "region": "원주",
+   "code": "82_21"
+  },
+  {
+   "id": "kbs-82-24",
+   "name": "KBS원주 클래식FM",
+   "group": "KBS 지역",
+   "kind": "kbs",
+   "region": "원주",
+   "code": "82_24"
+  },
+  {
+   "id": "kbs-90-21",
+   "name": "KBS제주 1라디오",
+   "group": "KBS 지역",
+   "kind": "kbs",
+   "region": "제주",
+   "code": "90_21"
+  },
+  {
+   "id": "kbs-90-22",
+   "name": "KBS제주 해피FM",
+   "group": "KBS 지역",
+   "kind": "kbs",
+   "region": "제주",
+   "code": "90_22"
+  },
+  {
+   "id": "kbs-90-24",
+   "name": "KBS제주 클래식FM",
+   "group": "KBS 지역",
+   "kind": "kbs",
+   "region": "제주",
+   "code": "90_24"
+  },
+  {
+   "id": "mbc-sfm",
+   "name": "MBC 표준FM",
+   "group": "MBC",
+   "kind": "mbc",
+   "region": "main",
+   "channel": "sfm"
+  },
+  {
+   "id": "mbc-fm4u",
+   "name": "MBC FM4U",
+   "group": "MBC",
+   "kind": "mbc",
+   "region": "main",
+   "channel": "mfm"
+  },
+  {
+   "id": "mbc-chm",
+   "name": "MBC 올댓뮤직",
+   "group": "MBC",
+   "kind": "mbc",
+   "region": "main",
+   "channel": "chm"
+  },
+  {
+   "id": "bsmbc-am",
+   "name": "부산MBC 표준FM",
+   "group": "MBC 지역",
+   "kind": "bsmbc",
+   "region": "부산",
+   "prefix": "BusanMBC_AM_onairstream"
+  },
+  {
+   "id": "bsmbc-fm",
+   "name": "부산MBC FM4U",
+   "group": "MBC 지역",
+   "kind": "bsmbc",
+   "region": "부산",
+   "prefix": "BusanMBC_FM_onairstream"
+  },
+  {
+   "id": "sbs-power",
+   "name": "SBS 파워FM",
+   "group": "SBS",
+   "kind": "sbs",
+   "region": "main",
+   "path": "powerpc/powerfm"
+  },
+  {
+   "id": "sbs-love",
+   "name": "SBS 러브FM",
+   "group": "SBS",
+   "kind": "sbs",
+   "region": "main",
+   "path": "lovepc/lovefm"
+  },
+  {
+   "id": "sbs-gorealra",
+   "name": "SBS 고릴라디오M",
+   "group": "SBS",
+   "kind": "sbs",
+   "region": "main",
+   "path": "sbsdmbpc/sbsdmb"
+  },
+  {
+   "id": "ebs-fm",
+   "name": "EBS FM",
+   "group": "EBS",
+   "kind": "static",
+   "region": "main",
+   "url": "https://ebsonair.ebs.co.kr/fmradiofamilypc/familypc1m/playlist.m3u8"
+  },
+  {
+   "id": "ebs-bandi",
+   "name": "EBS 반디 (외국어)",
+   "group": "EBS",
+   "kind": "static",
+   "region": "main",
+   "url": "https://ebsonair.ebs.co.kr/cloud1/iradio/playlist.m3u8"
+  },
+  {
+   "id": "gugak",
+   "name": "국악방송",
+   "group": "국악방송",
+   "kind": "static",
+   "region": "main",
+   "url": "https://mgugaklive.nowcdn.co.kr/gugakradio/gugakradio.stream/playlist.m3u8"
+  },
+  {
+   "id": "gugak-gj",
+   "name": "광주국악방송",
+   "group": "국악방송",
+   "kind": "static",
+   "region": "광주",
+   "url": "https://mgugaklive.nowcdn.co.kr/gugakgwangju/Glive.stream/playlist.m3u8"
+  },
+  {
+   "id": "gugak-dj",
+   "name": "대전국악방송",
+   "group": "국악방송",
+   "kind": "static",
+   "region": "대전",
+   "url": "https://mgugaklive.nowcdn.co.kr/gugakdaejeon/Daejeonradio.stream/playlist.m3u8"
+  },
+  {
+   "id": "tbs-fm",
+   "name": "TBS FM",
+   "group": "TBS",
+   "kind": "static",
+   "region": "main",
+   "url": "https://cdnfm.tbs.seoul.kr/tbs/_definst_/tbs_fm_web_360.smil/playlist.m3u8"
+  },
+  {
+   "id": "tbs-efm",
+   "name": "TBS eFM",
+   "group": "TBS",
+   "kind": "static",
+   "region": "main",
+   "url": "https://cdnefm.tbs.seoul.kr/tbs/_definst_/tbs_efm_web_360.smil/playlist.m3u8"
+  },
+  {
+   "id": "tbn-gyeongin",
+   "name": "TBN 경인교통방송",
+   "group": "TBN",
+   "kind": "static",
+   "region": "main",
+   "url": "https://www.tbn.it.kr/gyeongin/myStream/playlist.m3u8"
+  },
+  {
+   "id": "tbn-busan",
+   "name": "TBN 부산교통방송",
+   "group": "TBN",
+   "kind": "static",
+   "region": "부산",
+   "url": "https://www.tbn.it.kr/busan/myStream/playlist.m3u8"
+  },
+  {
+   "id": "tbn-ulsan",
+   "name": "TBN 울산교통방송",
+   "group": "TBN",
+   "kind": "static",
+   "region": "울산",
+   "url": "https://www.tbn.it.kr/ulsan/myStream/playlist.m3u8"
+  },
+  {
+   "id": "tbn-gyeongnam",
+   "name": "TBN 경남교통방송",
+   "group": "TBN",
+   "kind": "static",
+   "region": "경남",
+   "url": "https://www.tbn.it.kr/gyeongnam/myStream/playlist.m3u8"
+  },
+  {
+   "id": "tbn-daegu",
+   "name": "TBN 대구교통방송",
+   "group": "TBN",
+   "kind": "static",
+   "region": "대구",
+   "url": "https://www.tbn.it.kr/daegu/myStream/playlist.m3u8"
+  },
+  {
+   "id": "tbn-kyungbuk",
+   "name": "TBN 경북교통방송",
+   "group": "TBN",
+   "kind": "static",
+   "region": "경북",
+   "url": "https://www.tbn.it.kr/kyungbuk/myStream/playlist.m3u8"
+  },
+  {
+   "id": "tbn-gwangju",
+   "name": "TBN 광주교통방송",
+   "group": "TBN",
+   "kind": "static",
+   "region": "광주",
+   "url": "https://www.tbn.it.kr/gwangju/myStream/playlist.m3u8"
+  },
+  {
+   "id": "tbn-jeonbuk",
+   "name": "TBN 전북교통방송",
+   "group": "TBN",
+   "kind": "static",
+   "region": "전북",
+   "url": "https://www.tbn.it.kr/jeonbuk/myStream/playlist.m3u8"
+  },
+  {
+   "id": "tbn-daejeon",
+   "name": "TBN 대전교통방송",
+   "group": "TBN",
+   "kind": "static",
+   "region": "대전",
+   "url": "https://www.tbn.it.kr/daejeon/myStream/playlist.m3u8"
+  },
+  {
+   "id": "tbn-chungbuk",
+   "name": "TBN 충북교통방송",
+   "group": "TBN",
+   "kind": "static",
+   "region": "충북",
+   "url": "https://www.tbn.it.kr/chungbuk/myStream/playlist.m3u8"
+  },
+  {
+   "id": "tbn-chungnam",
+   "name": "TBN 충남교통방송",
+   "group": "TBN",
+   "kind": "static",
+   "region": "충남",
+   "url": "https://www.tbn.it.kr/chungnam/myStream/playlist.m3u8"
+  },
+  {
+   "id": "tbn-gangwon",
+   "name": "TBN 강원교통방송",
+   "group": "TBN",
+   "kind": "static",
+   "region": "강원",
+   "url": "https://www.tbn.it.kr/gangwon/myStream/playlist.m3u8"
+  },
+  {
+   "id": "tbn-jeju",
+   "name": "TBN 제주교통방송",
+   "group": "TBN",
+   "kind": "static",
+   "region": "제주",
+   "url": "https://www.tbn.it.kr/jeju/myStream/playlist.m3u8"
+  },
+  {
+   "id": "kfn",
+   "name": "국방FM",
+   "group": "국방",
+   "kind": "static",
+   "region": "main",
+   "url": "https://mediaworks.dema.mil.kr/live_edge/audio.sdp/playlist.m3u8"
+  },
+  {
+   "id": "arirang",
+   "name": "Arirang Radio",
+   "group": "Arirang",
+   "kind": "static",
+   "region": "main",
+   "url": "https://amdlive-ch03-ctnd-com.akamaized.net/arirang_3ch/smil:arirang_3ch.smil/playlist.m3u8"
+  },
+  {
+   "id": "ytn",
+   "name": "YTN 라디오",
+   "group": "YTN",
+   "kind": "static",
+   "region": "main",
+   "url": "https://radiolive.ytn.co.kr/radio/_definst_/20211118_fmlive/playlist.m3u8"
+  },
+  {
+   "id": "cbs-std",
+   "name": "CBS 표준FM",
+   "group": "CBS",
+   "kind": "static",
+   "region": "main",
+   "url": "https://m-aac.cbs.co.kr/mweb_cbs981/_definst_/cbs981.stream/playlist.m3u8"
+  },
+  {
+   "id": "cbs-music",
+   "name": "CBS 음악FM",
+   "group": "CBS",
+   "kind": "static",
+   "region": "main",
+   "url": "https://m-aac.cbs.co.kr/mweb_cbs939/_definst_/cbs939.stream/playlist.m3u8"
+  },
+  {
+   "id": "cbs-joy4u",
+   "name": "CBS JOY4U",
+   "group": "CBS",
+   "kind": "static",
+   "region": "main",
+   "url": "https://m-aac.cbs.co.kr/mweb_cbscmc/_definst_/cbscmc.stream/playlist.m3u8"
+  },
+  {
+   "id": "cbs-busan939",
+   "name": "부산CBS 표준FM",
+   "group": "CBS 지역",
+   "kind": "static",
+   "region": "부산",
+   "url": "https://m-aac.cbs.co.kr/busan939/_definst_/busan939.stream/playlist.m3u8"
+  },
+  {
+   "id": "cbs-ulsan",
+   "name": "울산CBS 표준FM",
+   "group": "CBS 지역",
+   "kind": "static",
+   "region": "울산",
+   "url": "https://m-aac.cbs.co.kr/ulsan/_definst_/ulsan.stream/playlist.m3u8"
+  },
+  {
+   "id": "cbs-gyeongnam",
+   "name": "경남CBS 표준FM",
+   "group": "CBS 지역",
+   "kind": "static",
+   "region": "경남",
+   "url": "https://m-aac.cbs.co.kr/gyeongnam/_definst_/gyeongnam.stream/playlist.m3u8"
+  },
+  {
+   "id": "cbs-daegu",
+   "name": "대구CBS 표준FM",
+   "group": "CBS 지역",
+   "kind": "static",
+   "region": "대구",
+   "url": "https://m-aac.cbs.co.kr/daegu/_definst_/daegu.stream/playlist.m3u8"
+  },
+  {
+   "id": "cbs-pohang",
+   "name": "포항CBS 표준FM",
+   "group": "CBS 지역",
+   "kind": "static",
+   "region": "포항",
+   "url": "https://m-aac.cbs.co.kr/pohang/_definst_/pohang.stream/playlist.m3u8"
+  },
+  {
+   "id": "cbs-gwangju",
+   "name": "광주CBS 표준FM",
+   "group": "CBS 지역",
+   "kind": "static",
+   "region": "광주",
+   "url": "https://m-aac.cbs.co.kr/gwangju/_definst_/gwangju.stream/playlist.m3u8"
+  },
+  {
+   "id": "cbs-jeonnam",
+   "name": "전남CBS 표준FM",
+   "group": "CBS 지역",
+   "kind": "static",
+   "region": "전남",
+   "url": "https://m-aac.cbs.co.kr/jeonnam/_definst_/jeonnam.stream/playlist.m3u8"
+  },
+  {
+   "id": "cbs-jeonbuk",
+   "name": "전북CBS 표준FM",
+   "group": "CBS 지역",
+   "kind": "static",
+   "region": "전북",
+   "url": "https://m-aac.cbs.co.kr/jeonbuk/_definst_/jeonbuk.stream/playlist.m3u8"
+  },
+  {
+   "id": "cbs-daejeon",
+   "name": "대전CBS 표준FM",
+   "group": "CBS 지역",
+   "kind": "static",
+   "region": "대전",
+   "url": "https://m-aac.cbs.co.kr/daejeon/_definst_/daejeon.stream/playlist.m3u8"
+  },
+  {
+   "id": "cbs-cheongju",
+   "name": "청주CBS 표준FM",
+   "group": "CBS 지역",
+   "kind": "static",
+   "region": "청주",
+   "url": "https://m-aac.cbs.co.kr/cheongju/_definst_/cheongju.stream/playlist.m3u8"
+  },
+  {
+   "id": "cbs-chuncheon",
+   "name": "춘천CBS 표준FM",
+   "group": "CBS 지역",
+   "kind": "static",
+   "region": "춘천",
+   "url": "https://m-aac.cbs.co.kr/chuncheon/_definst_/chuncheon.stream/playlist.m3u8"
+  },
+  {
+   "id": "cbs-youngdong",
+   "name": "강원영동CBS 표준FM",
+   "group": "CBS 지역",
+   "kind": "static",
+   "region": "강원영동",
+   "url": "https://m-aac.cbs.co.kr/youngdong/_definst_/youngdong.stream/playlist.m3u8"
+  },
+  {
+   "id": "cbs-jeju",
+   "name": "제주CBS 표준FM",
+   "group": "CBS 지역",
+   "kind": "static",
+   "region": "제주",
+   "url": "https://m-aac.cbs.co.kr/jeju/_definst_/jeju.stream/playlist.m3u8"
+  },
+  {
+   "id": "cbs-busan981",
+   "name": "부산CBS 음악FM",
+   "group": "CBS 지역",
+   "kind": "static",
+   "region": "부산",
+   "url": "https://m-aac.cbs.co.kr/busan981/_definst_/busan981.stream/playlist.m3u8"
+  },
+  {
+   "id": "cbs-daegu939",
+   "name": "대구CBS 음악FM",
+   "group": "CBS 지역",
+   "kind": "static",
+   "region": "대구",
+   "url": "https://m-aac.cbs.co.kr/daegu939/_definst_/daegu939.stream/playlist.m3u8"
+  },
+  {
+   "id": "cbs-gwangju939",
+   "name": "광주CBS 음악FM",
+   "group": "CBS 지역",
+   "kind": "static",
+   "region": "광주",
+   "url": "https://m-aac.cbs.co.kr/gwangju939/_definst_/gwangju939.stream/playlist.m3u8"
+  },
+  {
+   "id": "bbs",
+   "name": "BBS 불교방송",
+   "group": "BBS",
+   "kind": "static",
+   "region": "main",
+   "url": "https://bbslive.clouducs.com/bbsradio-mlive/radio.stream/playlist.m3u8"
+  },
+  {
+   "id": "bbs-busan",
+   "name": "BBS 부산불교방송",
+   "group": "BBS 지역",
+   "kind": "static",
+   "region": "부산",
+   "url": "http://live.cdn.smilecdn.com:1935/bbsfm_live/live.sdp/playlist.m3u8"
+  },
+  {
+   "id": "bbs-daegu",
+   "name": "BBS 대구불교방송",
+   "group": "BBS 지역",
+   "kind": "static",
+   "region": "대구",
+   "url": "https://bbslive.goldenday.kr:446/hls/dgbbs.m3u8"
+  },
+  {
+   "id": "bbs-gwangju",
+   "name": "BBS 광주불교방송",
+   "group": "BBS 지역",
+   "kind": "static",
+   "region": "광주",
+   "url": "http://live.cdn.smilecdn.com:1935/kjbbs1_live/live/playlist.m3u8"
+  },
+  {
+   "id": "bbs-jeju",
+   "name": "BBS 제주불교방송",
+   "group": "BBS 지역",
+   "kind": "static",
+   "region": "제주",
+   "url": "http://kdbmobile.clouducs.com:1935/jeju/jeju.stream_aac/playlist.m3u8"
+  },
+  {
+   "id": "cpbc",
+   "name": "CPBC 가톨릭평화방송",
+   "group": "CPBC",
+   "kind": "cpbc",
+   "region": "main",
+   "fallback": "http://onair1.cpbc.co.kr:1935/live/_definst_/Instreamer.stream_aac/playlist.m3u8"
+  },
+  {
+   "id": "cpbc-busan",
+   "name": "CPBC 부산가톨릭평화방송",
+   "group": "CPBC 지역",
+   "kind": "static",
+   "region": "부산",
+   "url": "http://pbcradio.dynamicsmart.com:1935/radio/bscpbc-radio/index.m3u8"
+  },
+  {
+   "id": "cpbc-daegu",
+   "name": "CPBC 대구가톨릭평화방송",
+   "group": "CPBC 지역",
+   "kind": "static",
+   "region": "대구",
+   "url": "http://live.dgcpbc.co.kr/dgcpbclive/livestream/playlist.m3u8"
+  },
+  {
+   "id": "cpbc-gwangju",
+   "name": "CPBC 광주가톨릭평화방송",
+   "group": "CPBC 지역",
+   "kind": "static",
+   "region": "광주",
+   "url": "http://pbcradio.dynamicsmart.com:1935/radio/kjpbc2/index.m3u8"
+  },
+  {
+   "id": "febc-seoulfm",
+   "name": "FEBC 서울극동방송",
+   "group": "FEBC",
+   "kind": "static",
+   "region": "main",
+   "url": "http://mlive2.febc.net:1935/live/seoulfm/playlist.m3u8"
+  },
+  {
+   "id": "febc-bsfebc",
+   "name": "FEBC 부산극동방송",
+   "group": "FEBC 지역",
+   "kind": "static",
+   "region": "부산",
+   "url": "http://mlive2.febc.net:1935/live/bsfebc/playlist.m3u8"
+  },
+  {
+   "id": "febc-uslive",
+   "name": "FEBC 울산극동방송",
+   "group": "FEBC 지역",
+   "kind": "static",
+   "region": "울산",
+   "url": "http://mlive2.febc.net:1935/live/uslive/playlist.m3u8"
+  },
+  {
+   "id": "febc-cwlive",
+   "name": "FEBC 창원극동방송",
+   "group": "FEBC 지역",
+   "kind": "static",
+   "region": "창원",
+   "url": "http://mlive2.febc.net:1935/live/cwlive/playlist.m3u8"
+  },
+  {
+   "id": "febc-daegulive",
+   "name": "FEBC 대구극동방송",
+   "group": "FEBC 지역",
+   "kind": "static",
+   "region": "대구",
+   "url": "https://mlive3.febc.net/live5/daegulive/playlist.m3u8"
+  },
+  {
+   "id": "febc-phlive",
+   "name": "FEBC 포항극동방송",
+   "group": "FEBC 지역",
+   "kind": "static",
+   "region": "포항",
+   "url": "http://mlive2.febc.net:1935/live/phlive/playlist.m3u8"
+  },
+  {
+   "id": "febc-gjlive",
+   "name": "FEBC 광주극동방송",
+   "group": "FEBC 지역",
+   "kind": "static",
+   "region": "광주",
+   "url": "http://mlive2.febc.net:1935/live/gjlive/playlist.m3u8"
+  },
+  {
+   "id": "febc-mplive",
+   "name": "FEBC 목포극동방송",
+   "group": "FEBC 지역",
+   "kind": "static",
+   "region": "목포",
+   "url": "https://mlive3.febc.net/live5/mplive/playlist.m3u8"
+  },
+  {
+   "id": "febc-jndblive",
+   "name": "FEBC 전남동부극동방송",
+   "group": "FEBC 지역",
+   "kind": "static",
+   "region": "전남동부",
+   "url": "http://mlive2.febc.net:1935/live/jndblive/playlist.m3u8"
+  },
+  {
+   "id": "febc-jblive",
+   "name": "FEBC 전북극동방송",
+   "group": "FEBC 지역",
+   "kind": "static",
+   "region": "전북",
+   "url": "http://mlive2.febc.net:1935/live/jblive/playlist.m3u8"
+  },
+  {
+   "id": "febc-djlive",
+   "name": "FEBC 대전극동방송",
+   "group": "FEBC 지역",
+   "kind": "static",
+   "region": "대전",
+   "url": "http://mlive2.febc.net:1935/live/djlive/playlist.m3u8"
+  },
+  {
+   "id": "febc-ydlive",
+   "name": "FEBC 강원극동방송",
+   "group": "FEBC 지역",
+   "kind": "static",
+   "region": "강원",
+   "url": "https://mlive3.febc.net/live5/ydlive/playlist.m3u8"
+  },
+  {
+   "id": "febc-jejufm",
+   "name": "FEBC 제주극동방송",
+   "group": "FEBC 지역",
+   "kind": "static",
+   "region": "제주",
+   "url": "http://mlive2.febc.net:1935/live/jejufm/playlist.m3u8"
+  },
+  {
+   "id": "wbs-seoul",
+   "name": "WBS 서울원음방송",
+   "group": "WBS",
+   "kind": "static",
+   "region": "main",
+   "url": "https://wbsradio.kr/wbs-seoul"
+  },
+  {
+   "id": "wbs-b",
+   "name": "WBS 부산원음방송",
+   "group": "WBS 지역",
+   "kind": "static",
+   "region": "부산",
+   "url": "https://wbsradio2.kr/wbs-b"
+  },
+  {
+   "id": "wbs-d",
+   "name": "WBS 대구원음방송",
+   "group": "WBS 지역",
+   "kind": "static",
+   "region": "대구",
+   "url": "https://wbsradio2.kr/wbs-d"
+  },
+  {
+   "id": "wbs-g",
+   "name": "WBS 광주원음방송",
+   "group": "WBS 지역",
+   "kind": "static",
+   "region": "광주",
+   "url": "https://wbsradio2.kr/wbs-g"
+  },
+  {
+   "id": "wbs-j",
+   "name": "WBS 전북원음방송",
+   "group": "WBS 지역",
+   "kind": "static",
+   "region": "전북",
+   "url": "https://wbsradio2.kr/wbs-j"
+  },
+  {
+   "id": "obs",
+   "name": "OBS 라디오",
+   "group": "경인",
+   "kind": "static",
+   "region": "main",
+   "url": "https://vod3.obs.co.kr:444/live/obsstream1/radio.stream/playlist.m3u8"
+  },
+  {
+   "id": "ifm",
+   "name": "iFM 경인방송",
+   "group": "경인",
+   "kind": "static",
+   "region": "main",
+   "url": "https://stream.ifm.kr/live/bora1/playlist.m3u8"
+  },
+  {
+   "id": "befm",
+   "name": "부산영어방송",
+   "group": "기타 지역",
+   "kind": "static",
+   "region": "부산",
+   "url": "https://live.cdn.smilecdn.com/befm905_live/live/playlist.m3u8"
+  },
+  {
+   "id": "ggn",
+   "name": "글로벌광주방송",
+   "group": "기타 지역",
+   "kind": "static",
+   "region": "광주",
+   "url": "http://media.ggn.or.kr:8080/live"
+  },
+  {
+   "id": "afn-humphreys",
+   "name": "AFN FM Humphreys",
+   "group": "AFN",
+   "kind": "afn",
+   "region": "main",
+   "station": "AFNP_OSN",
+   "default_host": "14613.live.streamtheworld.com"
+  },
+  {
+   "id": "afn-daegu",
+   "name": "AFN FM Daegu",
+   "group": "AFN",
+   "kind": "afn",
+   "region": "Daegu",
+   "station": "AFNP_DGU",
+   "default_host": "14943.live.streamtheworld.com"
+  },
+  {
+   "id": "afn-kunsan",
+   "name": "AFN FM Kunsan",
+   "group": "AFN",
+   "kind": "afn",
+   "region": "Kunsan",
+   "station": "AFNP_KSN",
+   "default_host": "21633.live.streamtheworld.com"
+  },
+  {
+   "id": "comm-keumkangfm",
+   "name": "금강FM",
+   "group": "공동체라디오",
+   "kind": "static",
+   "region": "공동체",
+   "url": "http://icecast.radios.kr:8000/keumkangfm"
+  },
+  {
+   "id": "comm-yeongjufm",
+   "name": "영주FM",
+   "group": "공동체라디오",
+   "kind": "static",
+   "region": "공동체",
+   "url": "http://icecast.radios.kr:8000/yeongjufm"
+  },
+  {
+   "id": "comm-gwanakfm",
+   "name": "관악FM",
+   "group": "공동체라디오",
+   "kind": "static",
+   "region": "공동체",
+   "url": "http://icecast.radios.kr:8000/gwanakfm"
+  },
+  {
+   "id": "comm-gwangjufm",
+   "name": "광주FM",
+   "group": "공동체라디오",
+   "kind": "static",
+   "region": "공동체",
+   "url": "http://radiostream.communityradio.kr/live"
+  },
+  {
+   "id": "comm-mapofm",
+   "name": "마포FM",
+   "group": "공동체라디오",
+   "kind": "static",
+   "region": "공동체",
+   "url": "http://onair.mapofm.net/mapofm"
+  },
+  {
+   "id": "comm-seongnamfm",
+   "name": "성남FM",
+   "group": "공동체라디오",
+   "kind": "static",
+   "region": "공동체",
+   "url": "http://onair.mapofm.net/seongnamfm"
+  },
+  {
+   "id": "comm-scnfm",
+   "name": "성서공동체FM",
+   "group": "공동체라디오",
+   "kind": "static",
+   "region": "공동체",
+   "url": "http://onair.mapofm.net/scnfm"
+  },
+  {
+   "id": "comm-obn",
+   "name": "옥천FM",
+   "group": "공동체라디오",
+   "kind": "static",
+   "region": "공동체",
+   "url": "http://icecast.radios.kr:8000/obn"
+  },
+  {
+   "id": "comm-sejongfm",
+   "name": "세종FM",
+   "group": "공동체라디오",
+   "kind": "static",
+   "region": "공동체",
+   "url": "http://icecast.radios.kr:8000/sejongfm"
+  },
+  {
+   "id": "comm-crfm",
+   "name": "GBS고려방송",
+   "group": "공동체라디오",
+   "kind": "static",
+   "region": "공동체",
+   "url": "http://icecast.radios.kr:8000/crfm"
+  },
+  {
+   "id": "comm-hanbatfm",
+   "name": "한밭FM",
+   "group": "공동체라디오",
+   "kind": "static",
+   "region": "공동체",
+   "url": "http://115.68.194.186:8000/hanbatfm"
+  },
+  {
+   "id": "comm-sjfm",
+   "name": "성주FM",
+   "group": "공동체라디오",
+   "kind": "static",
+   "region": "공동체",
+   "url": "http://icecast.radios.kr:8000/sjfm"
+  },
+  {
+   "id": "comm-namhaefm",
+   "name": "남해FM",
+   "group": "공동체라디오",
+   "kind": "static",
+   "region": "공동체",
+   "url": "http://icecast.radios.kr:8000/namhaefm"
+  },
+  {
+   "id": "comm-sangjufm",
+   "name": "상주FM",
+   "group": "공동체라디오",
+   "kind": "static",
+   "region": "공동체",
+   "url": "http://icecast.radios.kr:8000/sangjufm"
+  },
+  {
+   "id": "comm-sdmfm",
+   "name": "서대문FM",
+   "group": "공동체라디오",
+   "kind": "static",
+   "region": "공동체",
+   "url": "http://icecast.radios.kr:8000/sdmfm"
+  },
+  {
+   "id": "comm-sonefm",
+   "name": "수원FM",
+   "group": "공동체라디오",
+   "kind": "static",
+   "region": "공동체",
+   "url": "http://onair.mapofm.net/sonefm"
+  },
+  {
+   "id": "comm-yeonjefm",
+   "name": "우리FM",
+   "group": "공동체라디오",
+   "kind": "static",
+   "region": "공동체",
+   "url": "http://icecast.radios.kr:8000/yeonjefm"
+  },
+  {
+   "id": "comm-suncheonfm",
+   "name": "순천미디어네트워크",
+   "group": "공동체라디오",
+   "kind": "static",
+   "region": "공동체",
+   "url": "http://icecast.radios.kr:8000/suncheonfm"
+  },
+  {
+   "id": "comm-gurifm",
+   "name": "구리FM",
+   "group": "공동체라디오",
+   "kind": "static",
+   "region": "공동체",
+   "url": "http://icecast.radios.kr:8000/gurifm"
+  },
+  {
+   "id": "comm-daegufm",
+   "name": "대구동구FM",
+   "group": "공동체라디오",
+   "kind": "static",
+   "region": "공동체",
+   "url": "http://icecast.radios.kr:8000/daegufm"
+  }
+ ]
+}
