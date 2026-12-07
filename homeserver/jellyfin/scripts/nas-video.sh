@@ -131,14 +131,18 @@ cmd_status() {
   [ -n "$(env_get JELLYFIN_API_KEY)" ] || { echo "(JELLYFIN_API_KEY 없음 — 라이브러리 상태 생략)"; return; }
   jf_api GET /Library/VirtualFolders | python3 -c '
 import sys,json
-for f in json.load(sys.stdin): print(f"라이브러리: {f[\"Name\"]} {f.get(\"CollectionType\")} {f.get(\"Locations\")} 진행:{f.get(\"RefreshProgress\")} 상태:{f.get(\"RefreshStatus\")}")'
-  jf_api GET '/Items/Counts' | python3 -c 'import sys,json; c=json.load(sys.stdin); print(f"항목 수: 영화 {c[\"MovieCount\"]}, 시리즈 {c[\"SeriesCount\"]}, 에피소드 {c[\"EpisodeCount\"]}")'
+for f in json.load(sys.stdin):
+    print("라이브러리: %s %s %s 진행:%s 상태:%s" % (f["Name"], f.get("CollectionType"), f.get("Locations"), f.get("RefreshProgress"), f.get("RefreshStatus")))'
+  jf_api GET /Items/Counts | python3 -c '
+import sys,json
+c=json.load(sys.stdin)
+print("항목 수: 영화 %s, 시리즈 %s, 에피소드 %s" % (c["MovieCount"], c["SeriesCount"], c["EpisodeCount"]))'
   jf_api GET /ScheduledTasks | python3 -c '
 import sys,json
 for t in json.load(sys.stdin):
-  if t.get("Key")=="RefreshLibrary":
-    r=t.get("LastExecutionResult") or {}
-    print(f"스캔 작업: {t[\"State\"]} {t.get(\"CurrentProgressPercentage\") or \"\"} 마지막 {r.get(\"Status\",\"-\")} {r.get(\"EndTimeUtc\",\"\")[:19]}")'
+    if t.get("Key") == "RefreshLibrary":
+        r = t.get("LastExecutionResult") or {}
+        print("스캔 작업: %s %s 마지막 %s %s" % (t["State"], t.get("CurrentProgressPercentage") or "", r.get("Status", "-"), r.get("EndTimeUtc", "")[:19]))'
 }
 
 case "${1:-}" in
