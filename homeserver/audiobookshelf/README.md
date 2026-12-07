@@ -21,6 +21,10 @@ python3 -I scripts/setup.py          # root 생성·라이브러리·한국어 (
 ```
 
 ## 사용
+- 로그인: 아이디 `root`, 비밀번호는 `.env` 의 `ABS_ROOT_PASS` (화면에 띄우지 않고 복사):
+  `grep '^ABS_ROOT_PASS=' /mnt/d/Docker/audiobookshelf/.env | cut -d= -f2 | tr -d '\r\n' | clip.exe`
+  첫 로그인 뒤 설정 → 사용자에서 변경 → Vaultwarden 보관 → `.env` 도 맞춤(`setup.py` 재실행용).
+- 처음엔 비어 있는 게 정상: 구독 전에는 라이브러리 항목 0개.
 - 웹/앱 → 라이브러리 "팟캐스트" → **검색**(iTunes, 한국) 또는 RSS 주소 → 추가 시 "새 에피소드 자동 다운로드" 켜기, 보관 개수(예: 최근 20개) 지정.
 - 앱: Android/iOS "Audiobookshelf" → 서버 주소에 tailnet URL.
 

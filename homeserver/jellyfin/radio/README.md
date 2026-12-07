@@ -30,6 +30,7 @@ python3 -I radio/radio_proxy.py check        # 컨테이너 없이 1회 점검 (
 ```
 - 채널 추가·삭제: `stations.json` 편집 → `scripts/nas-video.sh deploy` (radio 폴더 복사) → `docker restart radio-proxy` → Jellyfin 가이드 새로 고침.
 - 지역 채널 빼기: `.env` 에 `RADIO_REGIONS=main` (또는 `main,부산`) → `docker compose up -d radio-proxy`.
+- 찾는 곳: 웹 ☰ → **라이브 TV** → **채널** 탭(가이드 탭은 편성표가 없어 비어 보임). 앱은 홈 화면 설정에서 라이브 TV 섹션 켜기. 라디오 1~31, 지역 101~.
 - Jellyfin M3U 형식에는 "라디오" 표시 속성이 없어 TV 채널 목록에 함께 나온다(재생은 오디오만).
 
 ## 2026-12-07 첫 점검

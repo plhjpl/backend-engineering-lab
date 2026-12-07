@@ -92,6 +92,12 @@ scripts/nas-video.sh status    # 마운트·라이브러리·스캔 상태
 - 분류가 틀린 파일은 원본 이름을 규칙에 맞게 고치거나 `jellyfin-tree.py` 규칙을 고친 뒤 `--list` 미리보기 → `sync`.
 - 트리 전체 되돌리기: NAS 에서 `rm -rf /volume1/video/.jellyfin` (링크만 지워지고 원본은 그대로).
 
+### 인식 점검 리포트
+```bash
+python3 -I scripts/library-report.py --out /tmp/report.md   # 스캔 끝난 뒤
+```
+영화 미매칭(TMDB/IMDb 없음)·묶인 파일, TV 미매칭 시리즈·시리즈별 에피소드 수 vs 트리 파일 수, 음악 태그 누락 곡 수.
+
 ## 결정 기록 (ADR 요약)
 
 | # | 결정 | 이유 | 대안 / 재검토 조건 |
