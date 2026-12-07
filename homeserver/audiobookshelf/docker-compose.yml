@@ -1,0 +1,28 @@
+# Audiobookshelf - NucBox_K12 팟캐스트 서버 (Windows 11 + WSL2 + Docker Desktop)
+# 팟캐스트 구독·자동 다운로드·이어듣기. 전용 앱(Android/iOS) 또는 웹으로 접속.
+#   LAN: http://<NUC>:13378   tailnet: https://<host>.<tailnet>.ts.net:10000 (Tailscale Serve)
+services:
+  audiobookshelf:
+    image: ghcr.io/advplyr/audiobookshelf:${ABS_TAG:-latest}
+    container_name: audiobookshelf
+    restart: unless-stopped
+    environment:
+      TZ: Asia/Seoul
+    ports:
+      - "13378:80"
+    volumes:
+      - type: bind
+        source: ./config          # DB (SQLite) — SSD
+        target: /config
+      - type: bind
+        source: ./metadata        # 표지·캐시·백업
+        target: /metadata
+      - type: bind
+        source: ${PODCAST_ROOT:-D:/Media/Podcasts}   # 내려받은 에피소드 (쓰기 필요)
+        target: /podcasts
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1/healthcheck"]
+      interval: 1m
+      timeout: 10s
+      retries: 3
+      start_period: 1m
