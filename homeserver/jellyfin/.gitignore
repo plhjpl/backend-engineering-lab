@@ -3,3 +3,4 @@ cache/
 backup/
 .env
 install.log
+logs/

@@ -1,7 +1,8 @@
 # Jellyfin - NucBox_K12 (Windows 11 + WSL2 + Docker Desktop)
 # 1차 구성: CPU / Direct Play 중심. AMD GPU 장치 전달 없음 (설계서 2장, 8장)
 # 미디어 경로는 .env 의 MEDIA_ROOT 로 바꾼다 (외장 HDD 연결 시 M:/Media)
-# NAS 동영상(Synology video 공유폴더)은 SMB(CIFS) 볼륨으로 읽기 전용 마운트 — scripts/nas/README 참고
+# NAS 동영상: Synology video 공유폴더의 하드링크 트리 .jellyfin/{movies,tv,musicvideos} 를 SMB(CIFS) 읽기 전용 마운트
+#   (트리는 scripts/nas/jellyfin-tree.py 가 만든다. 원본은 그대로 — Plex 등 다른 앱 영향 없음)
 services:
   jellyfin:
     image: jellyfin/jellyfin:${JELLYFIN_TAG:-latest}
@@ -35,10 +36,10 @@ services:
         source: ${MEDIA_ROOT:-D:/Media}/HomeVideos
         target: /media/homevideos
         read_only: true
-      # Synology NAS \\<NAS>\video → /media/nas-video (읽기 전용, Tailscale 경유 SMB3)
+      # Synology NAS \\<NAS>\video\.jellyfin → /media/nas/{movies,tv,musicvideos} (읽기 전용, Tailscale 경유 SMB3)
       - type: volume
-        source: nas_video
-        target: /media/nas-video
+        source: nas_jellyfin
+        target: /media/nas
         read_only: true
     healthcheck:
       test: ["CMD", "curl", "-fsS", "http://localhost:8096/health"]
@@ -48,12 +49,12 @@ services:
       start_period: 1m
 
 # CIFS 옵션은 볼륨을 처음 만들 때 저장된다. NAS 주소·계정·비밀번호를 바꾸면
-#   docker compose down && docker volume rm jellyfin_nas_video && docker compose up -d
+#   docker compose down && docker volume rm jellyfin_nas_jellyfin && docker compose up -d
 # NAS에 닿지 않으면 컨테이너가 시작되지 않는다(마운트 실패) → 헬스체크 jellyfin-ct 로 감지.
 volumes:
-  nas_video:
+  nas_jellyfin:
     driver: local
     driver_opts:
       type: cifs
-      device: "//${NAS_SMB_HOST:?NAS_SMB_HOST}/${NAS_SMB_SHARE:-video}"
+      device: "//${NAS_SMB_HOST:?NAS_SMB_HOST}/${NAS_SMB_SHARE:-video}/.jellyfin"
       o: "username=${NAS_SMB_USER:-jellyfin},password=${NAS_SMB_PASS:?NAS_SMB_PASS},vers=3.0,ro,uid=0,gid=0,file_mode=0444,dir_mode=0555,iocharset=utf8,noserverino"

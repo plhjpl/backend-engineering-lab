@@ -3,9 +3,11 @@
 #
 #   nas-video.sh prepare   .env 에 NAS SMB 접속값 준비(비밀번호 생성), NAS 에 계정 생성 스크립트·비밀번호 업로드
 #                          → 출력된 sudo 명령을 사용자가 별도 터미널에서 실행 (NAS 관리자 비밀번호 필요)
+#   nas-video.sh sync      NAS 에서 하드링크 트리(.jellyfin/movies|tv|musicvideos) 갱신 → 바뀌었으면 Jellyfin 스캔
+#                          (원본은 그대로. 매일 작업 스케줄러 JellyfinNasTreeSync 가 실행)
 #   nas-video.sh test      임시 Docker CIFS 볼륨으로 SMB 로그인·읽기 확인 (Jellyfin 은 건드리지 않음)
 #   nas-video.sh deploy    저장소 파일을 D:\Docker\jellyfin 에 반영(백업 후) → docker compose up -d → 마운트 확인
-#   nas-video.sh library   Jellyfin API 로 "NAS 동영상" 라이브러리 등록 + 스캔 (JELLYFIN_API_KEY 필요)
+#   nas-video.sh library   Jellyfin API 로 NAS 영화/TV/뮤직비디오 라이브러리 등록 + 스캔 (JELLYFIN_API_KEY 필요)
 #   nas-video.sh status    마운트·라이브러리·스캔 상태 요약
 #
 # 비밀번호·API 키는 .env(커밋 제외)에만 두고 출력하지 않는다.
@@ -17,8 +19,11 @@ DEPLOY=${DEPLOY:-/mnt/d/Docker/jellyfin}          # 실제 운영 폴더 (D:\Doc
 DEPLOY_WIN=${DEPLOY_WIN:-'D:\Docker\jellyfin'}
 ENVF="$DEPLOY/.env"
 DOCKER_WIN=${DOCKER_WIN:-docker.exe}               # compose 는 Windows docker 로 (기존 프로젝트 경로 D:\ 유지)
-LIB_NAME=${LIB_NAME:-NAS 동영상}
-LIB_PATH=/media/nas-video
+NAS_MNT=/media/nas                                # 컨테이너 안 마운트 지점 (= NAS video/.jellyfin)
+# 라이브러리: 이름|collectionType|하위폴더
+LIBS=("NAS 영화|movies|movies" "NAS TV|tvshows|tv" "NAS 뮤직비디오|musicvideos|musicvideos")
+LEGACY_LIBS=("NAS 동영상")                         # 하드링크 트리 이전의 통합 라이브러리 → library 실행 시 삭제
+SYNC_LOG="$DEPLOY/logs/nas-tree-sync.log"
 SSH_OPTS=(-o BatchMode=yes -o ConnectTimeout=10 -o LogLevel=ERROR)
 
 die() { echo "ERROR: $*" >&2; exit 1; }
@@ -71,12 +76,12 @@ cmd_test() {
   local host share user vol=jellyfin_nas_test
   host=$(need_env NAS_SMB_HOST); share=$(need_env NAS_SMB_SHARE); user=$(need_env NAS_SMB_USER)
   docker volume rm -f "$vol" >/dev/null 2>&1 || true
-  docker volume create -d local -o type=cifs -o "device=//$host/$share" \
+  docker volume create -d local -o type=cifs -o "device=//$host/$share/.jellyfin" \
     -o "o=username=$user,password=$(need_env NAS_SMB_PASS),vers=3.0,ro,iocharset=utf8,noserverino" "$vol" >/dev/null
   trap 'docker volume rm -f '"$vol"' >/dev/null 2>&1 || true' RETURN
-  echo "SMB //$host/$share (user=$user) 마운트 테스트..."
+  echo "SMB //$host/$share/.jellyfin (user=$user) 마운트 테스트..."
   docker run --rm -v "$vol:/m:ro" busybox sh -c '
-    echo "  최상위 항목: $(ls -A /m | wc -l)"
+    for d in movies tv musicvideos; do echo "  $d: $(ls -A /m/$d 2>/dev/null | wc -l) 항목"; done
     touch /m/.w 2>/dev/null && { rm -f /m/.w; echo "  경고: 쓰기 가능"; } || echo "  쓰기 차단 확인(ro)"
     ls /m | head -3 | sed "s/^/  예: /"' || die "마운트 실패 — 계정 생성 여부·비밀번호·SMB 서비스 확인 (docker 오류 메시지 참고)"
 }
@@ -89,7 +94,8 @@ cmd_deploy() {
   echo "이전 compose/.env 백업: $bak"
   cp "$SRC/docker-compose.yml" "$SRC/.env.example" "$DEPLOY/"
   mkdir -p "$DEPLOY/scripts/nas"
-  cp "$SRC/scripts/nas-video.sh" "$DEPLOY/scripts/"; cp "$SRC/scripts/nas/create-jellyfin-user.sh" "$DEPLOY/scripts/nas/"
+  cp "$SRC/scripts/nas-video.sh" "$SRC/scripts/register-sync-task.ps1" "$DEPLOY/scripts/"
+  cp "$SRC/scripts/nas/create-jellyfin-user.sh" "$SRC/scripts/nas/jellyfin-tree.py" "$DEPLOY/scripts/nas/"
   ( cd /mnt/c && "$DOCKER_WIN" compose --project-directory "$DEPLOY_WIN" config --quiet ) || die "compose 설정 오류"
   ( cd /mnt/c && "$DOCKER_WIN" compose --project-directory "$DEPLOY_WIN" up -d ) \
     || { echo "up 실패 → 이전 설정으로 복구"; cp "$bak/docker-compose.yml" "$DEPLOY/";
@@ -98,19 +104,27 @@ cmd_deploy() {
     [ "$(docker inspect -f '{{.State.Health.Status}}' jellyfin 2>/dev/null)" = healthy ] && break; sleep 5
   done
   echo "컨테이너: $(docker inspect -f '{{.State.Status}}/{{.State.Health.Status}}' jellyfin)"
-  echo "$LIB_PATH 항목 수: $(docker exec jellyfin sh -c "ls -A $LIB_PATH | wc -l")"
+  docker exec jellyfin sh -c "for d in movies tv musicvideos; do echo \"$NAS_MNT/\$d: \$(ls -A $NAS_MNT/\$d | wc -l) 항목\"; done"
 }
 
+lib_exists() { jf_api GET /Library/VirtualFolders | python3 -c 'import sys,json; sys.exit(0 if any(f["Name"]==sys.argv[1] for f in json.load(sys.stdin)) else 1)' "$1"; }
+
 cmd_library() {
-  local name; name=$(urlenc "$LIB_NAME")
-  if jf_api GET /Library/VirtualFolders | python3 -c 'import sys,json; sys.exit(0 if any(f["Name"]==sys.argv[1] for f in json.load(sys.stdin)) else 1)' "$LIB_NAME"; then
-    echo "라이브러리 '$LIB_NAME' 이미 있음"
-  else
-    # movies 형식: 폴더/파일명으로 영화 메타데이터. 실시간 감시는 네트워크 공유에서 동작하지 않아 끄고 예약 스캔에 맡김.
+  local spec name ctype sub
+  for name in "${LEGACY_LIBS[@]}"; do               # 라이브러리 정의만 지운다 (NAS 파일과 무관)
+    if lib_exists "$name"; then
+      jf_api DELETE "/Library/VirtualFolders?name=$(urlenc "$name")&refreshLibrary=false" >/dev/null
+      echo "이전 라이브러리 '$name' 삭제"
+    fi
+  done
+  for spec in "${LIBS[@]}"; do
+    IFS='|' read -r name ctype sub <<< "$spec"
+    if lib_exists "$name"; then echo "라이브러리 '$name' 이미 있음"; continue; fi
+    # 실시간 감시는 네트워크 공유에서 동작하지 않아 끄고 sync 후 스캔·예약 스캔에 맡김.
     # 챕터 이미지·트릭플레이(미리보기 썸네일)는 2TB 를 SMB 로 전부 읽고 CPU 를 오래 쓰므로 끔.
-    jf_api POST "/Library/VirtualFolders?name=$name&collectionType=movies&refreshLibrary=false" "$(cat <<JSON
+    jf_api POST "/Library/VirtualFolders?name=$(urlenc "$name")&collectionType=$ctype&refreshLibrary=false" "$(cat <<JSON
 {"LibraryOptions":{
-  "PathInfos":[{"Path":"$LIB_PATH"}],
+  "PathInfos":[{"Path":"$NAS_MNT/$sub"}],
   "PreferredMetadataLanguage":"ko","MetadataCountryCode":"KR",
   "EnableRealtimeMonitor":false,
   "EnableChapterImageExtraction":false,"ExtractChapterImagesDuringLibraryScan":false,
@@ -120,14 +134,30 @@ cmd_library() {
 }}
 JSON
 )" >/dev/null
-    echo "라이브러리 '$LIB_NAME' 등록 ($LIB_PATH, movies, ko/KR)"
-  fi
+    echo "라이브러리 '$name' 등록 ($NAS_MNT/$sub, $ctype, ko/KR)"
+  done
   jf_api POST /Library/Refresh >/dev/null && echo "전체 라이브러리 스캔 시작"
+}
+
+cmd_sync() {
+  local share root out
+  share=$(need_env NAS_SMB_SHARE); root=${NAS_SHARE_PATH:-/volume1/$share}
+  mkdir -p "$(dirname "$SYNC_LOG")"
+  nas_ssh 'mkdir -p ~/jellyfin-nas && chmod 700 ~/jellyfin-nas && cat > ~/jellyfin-nas/jellyfin-tree.py' < "$HERE/nas/jellyfin-tree.py"
+  if ! out=$(nas_ssh "python3 -I ~/jellyfin-nas/jellyfin-tree.py --root '$root' --apply" 2>&1); then
+    echo "$(date '+%F %T') FAIL $(echo "$out" | tail -n1)" >> "$SYNC_LOG"; die "트리 갱신 실패: $out"
+  fi
+  echo "$out"
+  echo "$(date '+%F %T') OK $(echo "$out" | tr '\n' ' ')" >> "$SYNC_LOG"
+  if echo "$out" | tail -n1 | grep -qE '(new|removed|relink) [1-9]'; then
+    if [ -n "$(env_get JELLYFIN_API_KEY)" ] && jf_api POST /Library/Refresh >/dev/null; then echo "변경 있음 → Jellyfin 스캔 시작"; fi
+  fi
 }
 
 cmd_status() {
   echo "컨테이너: $(docker inspect -f '{{.State.Status}}/{{.State.Health.Status}}' jellyfin 2>/dev/null || echo 없음)"
-  echo "마운트 $LIB_PATH: $(docker exec jellyfin sh -c "ls -A $LIB_PATH 2>/dev/null | wc -l") 항목"
+  echo "마운트 $NAS_MNT: $(docker exec jellyfin sh -c "for d in movies tv musicvideos; do printf '%s %s  ' \$d \$(ls -A $NAS_MNT/\$d 2>/dev/null | wc -l); done")"
+  [ -f "$SYNC_LOG" ] && echo "마지막 sync: $(tail -n1 "$SYNC_LOG")"
   [ -n "$(env_get JELLYFIN_API_KEY)" ] || { echo "(JELLYFIN_API_KEY 없음 — 라이브러리 상태 생략)"; return; }
   jf_api GET /Library/VirtualFolders | python3 -c '
 import sys,json
@@ -136,7 +166,7 @@ for f in json.load(sys.stdin):
   jf_api GET /Items/Counts | python3 -c '
 import sys,json
 c=json.load(sys.stdin)
-print("항목 수: 영화 %s, 시리즈 %s, 에피소드 %s" % (c["MovieCount"], c["SeriesCount"], c["EpisodeCount"]))'
+print("항목 수: 영화 %s, 시리즈 %s, 에피소드 %s, 뮤직비디오 %s" % (c["MovieCount"], c["SeriesCount"], c["EpisodeCount"], c.get("MusicVideoCount")))'
   jf_api GET /ScheduledTasks | python3 -c '
 import sys,json
 for t in json.load(sys.stdin):
@@ -146,6 +176,6 @@ for t in json.load(sys.stdin):
 }
 
 case "${1:-}" in
-  prepare) cmd_prepare ;; test) cmd_test ;; deploy) cmd_deploy ;; library) cmd_library ;; status) cmd_status ;;
-  *) sed -n '2,12p' "$0"; exit 2 ;;
+  prepare) cmd_prepare ;; sync) cmd_sync ;; test) cmd_test ;; deploy) cmd_deploy ;; library) cmd_library ;; status) cmd_status ;;
+  *) sed -n '2,14p' "$0"; exit 2 ;;
 esac

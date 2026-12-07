@@ -10,7 +10,8 @@ Galaxy S23 / PC / Smart TV
    └─ Tailscale(Tailnet) ▶ Serve HTTPS ┴▶ jellyfin 컨테이너
                                           ├─ /config, /cache  → D:\Docker\jellyfin (SSD)
                                           ├─ /media/* (읽기 전용) → MEDIA_ROOT (현재 D:\Media, 추후 M:\Media)
-                                          └─ /media/nas-video (읽기 전용) → Synology \\NAS\video (SMB3, Tailscale 경유)
+                                          └─ /media/nas/{movies,tv,musicvideos} (읽기 전용)
+                                               → Synology \\NAS\video\.jellyfin (하드링크 트리, SMB3, Tailscale 경유)
 ```
 
 | 항목 | 값 |
@@ -19,7 +20,7 @@ Galaxy S23 / PC / Smart TV
 | 이미지 | `jellyfin/jellyfin:latest` (설치 시점 12.4.0) |
 | 내부 접속 | `http://<NUC-LAN-IP>:8096` |
 | 외부 접속 | `https://<host>.<tailnet>.ts.net/` (Tailscale Serve, tailnet only) |
-| NAS 동영상 | Docker CIFS 볼륨 `jellyfin_nas_video` → `/media/nas-video`, 라이브러리 "NAS 동영상" |
+| NAS 동영상 | Docker CIFS 볼륨 `jellyfin_nas_jellyfin` → `/media/nas`, 라이브러리 "NAS 영화"·"NAS TV"·"NAS 뮤직비디오" |
 | 백업 | `scripts/backup.ps1` → `D:\Docker\jellyfin\backup\<yyyyMMdd_HHmm>` |
 
 ## 설치
@@ -38,6 +39,8 @@ powershell -ExecutionPolicy Bypass -File D:\Docker\jellyfin\scripts\network.ps1
 ## NAS 동영상 연결 (2026-12-07)
 
 Synology NAS의 `video` 공유폴더(약 2TB, 동영상 1,891개)를 Jellyfin이 **읽기 전용 SMB**로 직접 마운트한다.
+공유폴더 맨 위에 영화·방송 회차·뮤비가 섞여 있어, 원본은 그대로 두고 같은 공유폴더의 숨김 폴더 `.jellyfin/`에
+**하드링크 트리**(`movies/`, `tv/<쇼>/…`, `musicvideos/`)를 만들어 그 트리만 마운트한다 (용량 증가 없음, Plex 등 영향 없음).
 NAS와 NUC는 서로 다른 LAN이라 Tailscale 주소(P2P 직결, 약 1ms·SSH 기준 176Mbps 측정)로 접속한다.
 
 ```bash
@@ -45,23 +48,41 @@ NAS와 NUC는 서로 다른 LAN이라 Tailscale 주소(P2P 직결, 약 1ms·SSH 
 NAS_SSH=<nas관리자>@<nas-tailscale-ip> scripts/nas-video.sh prepare  # .env 준비 + NAS 에 스크립트·비밀번호 업로드
 ssh -t <nas관리자>@<nas-tailscale-ip> sudo sh jellyfin-nas/create-jellyfin-user.sh jellyfin video  # 사용자가 직접 (sudo)
 scripts/nas-video.sh test      # 임시 볼륨으로 로그인·읽기·쓰기차단 확인
+scripts/nas-video.sh sync      # NAS 에서 하드링크 트리 생성·갱신 (jellyfin-tree.py --apply), 변경 시 스캔
 scripts/nas-video.sh deploy    # compose/.env 백업 → D:\Docker\jellyfin 반영 → up -d (실패 시 이전 설정 복구)
 # Jellyfin 대시보드 → API 키 생성 → D:\Docker\jellyfin\.env 의 JELLYFIN_API_KEY= 에 입력
-scripts/nas-video.sh library   # "NAS 동영상" 라이브러리(movies, ko/KR) 등록 + 스캔
+scripts/nas-video.sh library   # NAS 영화(movies)/NAS TV(tvshows)/NAS 뮤직비디오 등록(ko/KR) + 스캔, 옛 "NAS 동영상" 삭제
+# 매일 05:30 sync: powershell -ExecutionPolicy Bypass -File D:\Docker\jellyfin\scripts\register-sync-task.ps1
 scripts/nas-video.sh status    # 마운트·라이브러리·스캔 상태
 ```
 
 | 파일 | 역할 |
 |---|---|
-| `docker-compose.yml` | `nas_video` CIFS 볼륨(`vers=3.0,ro`), `/media/nas-video` 마운트 |
+| `docker-compose.yml` | `nas_jellyfin` CIFS 볼륨(`//NAS/video/.jellyfin`, `vers=3.0,ro`) → `/media/nas` |
 | `.env.example` | `NAS_SSH`, `NAS_SMB_HOST/SHARE/USER/PASS`, `JELLYFIN_API_KEY` (실값은 `.env`, 커밋 금지) |
-| `scripts/nas-video.sh` | prepare / test / deploy / library / status |
+| `scripts/nas-video.sh` | prepare / sync / test / deploy / library / status |
+| `scripts/nas/jellyfin-tree.py` | NAS(Python 3.8)에서 실행: 파일명 규칙으로 분류 → 하드링크 생성·정리. `--list`로 PC에서 오프라인 미리보기 |
+| `scripts/register-sync-task.ps1` | 작업 스케줄러 `JellyfinNasTreeSync`(매일 05:30) 등록 |
 | `scripts/nas/create-jellyfin-user.sh` | NAS(DSM 7)에서 sudo: `jellyfin` 계정 생성·비밀번호 갱신, `video` RO 공유권한 + ACL `r-x---a-R-c--` |
+
+분류 규칙 (`jellyfin-tree.py`)
+| 규칙 | 예 | 결과 |
+|---|---|---|
+| `SxxEyy` | `Game.of.Thrones.S01E01…mkv` | `tv/Game of Thrones/Season 01/<원래 이름>` |
+| 국내 방송 `쇼.E회차.YYMMDD[.부제]`, `쇼.YYMMDD.부제`, `쇼.E회차.부제.YYMMDD` | `한국인의 밥상.E365.180510.720p-NEXT.mp4` | `tv/한국인의 밥상/한국인의 밥상 S01E365 2018-05-10.mp4` |
+| 번호만 있는 시리즈 폴더(5개 이상, 80%가 같은 접두어+번호) | `Story.of.Yanxi.Palace…/01.mp4` | `tv/Story of Yanxi Palace/… S01E01.mp4` |
+| 폴더명에 뮤비/MV | `① 한국 걸그룹 뮤비모음…/001_….mp4` | `musicvideos/…` |
+| `sample` 파일 | `sample.mkv`, `Sample-1.mkv` | 제외 |
+| 나머지 | 맨 위 낱개 파일은 `<이름>/` 폴더로 감쌈 | `movies/…` |
+- `[JTBC]` 같은 채널 태그는 쇼 이름에서 빼고, 띄어쓰기만 다른 쇼 이름은 가장 많이 쓰인 표기로 합친다. 같은 회차가 두 번 있으면 `[2]`.
+- 자막(`.srt/.smi/.ass…`)은 영상 이름에 맞춰 같이 링크. 2026-12-07 결과: 영화 160, TV 1,293(쇼 174), 뮤비 433, 제외 5, 자막 195.
 
 운영 메모
 - 비밀번호를 바꾸려면 `.env`의 `NAS_SMB_PASS`를 비우고 `prepare` → NAS sudo 스크립트 → `docker compose down && docker volume rm jellyfin_nas_video && docker compose up -d` (CIFS 옵션은 볼륨 생성 시 고정).
 - NAS가 꺼져 있거나 Tailscale이 끊기면 마운트 실패로 **컨테이너가 시작되지 않는다** → 헬스체크 `jellyfin-ct`/`jellyfin-http`(매일 08:10)로 감지, NAS 복구 후 `docker start jellyfin`.
-- 네트워크 공유는 실시간 감시가 안 되므로 새 파일은 예약 작업 "미디어 라이브러리 스캔"(기본 12시간)으로 반영. 바로 반영: 대시보드 → 라이브러리 → 스캔.
+- 새 파일은 `sync`(매일 05:30)가 트리에 링크하고 스캔을 건다. 바로 반영: `scripts/nas-video.sh sync`. 원본을 지우면 다음 sync 때 링크도 지워진다(그 전까지는 링크가 용량을 붙잡고 있음).
+- 분류가 틀린 파일은 원본 이름을 규칙에 맞게 고치거나 `jellyfin-tree.py` 규칙을 고친 뒤 `--list` 미리보기 → `sync`.
+- 트리 전체 되돌리기: NAS 에서 `rm -rf /volume1/video/.jellyfin` (링크만 지워지고 원본은 그대로).
 
 ## 결정 기록 (ADR 요약)
 
@@ -81,13 +102,16 @@ scripts/nas-video.sh status    # 마운트·라이브러리·스캔 상태
 | 12 | NAS 전용 계정 `jellyfin` + `video` **읽기 전용**(공유권한+ACL) | 관리자 계정을 쓰지 않음. Jellyfin이 원본을 지우거나 메타데이터를 쓰지 않음(마운트도 `ro`) | — |
 | 13 | SMB 주소는 Tailscale IP | NAS(다른 LAN)와 PC가 같은 서브넷이 아님. tailscale ping 결과 P2P 직결 | 같은 LAN으로 옮기면 LAN IP로 바꿔 VPN 오버헤드 제거 |
 | 14 | 비밀번호는 PC에서 영숫자 24자 생성 → `.env`·NAS 600 파일로만 전달, 출력 안 함 | 대화·로그·커밋에 남기지 않음. 쉼표·`$`는 CIFS 옵션·Compose 보간을 깨뜨림 | — |
-| 15 | 라이브러리 1개(movies 형식), 실시간 감시·챕터·트릭플레이 이미지 끔 | 공유폴더에 영화·드라마·다큐가 섞여 있음. 2TB를 SMB로 전부 읽는 썸네일 추출은 CPU·네트워크 부하가 큼 | 드라마를 별도 폴더로 정리하면 TV 라이브러리로 분리 |
+| 15 | 실시간 감시·챕터·트릭플레이 이미지 끔 | 2TB를 SMB로 전부 읽는 썸네일 추출은 CPU·네트워크 부하가 큼 | — |
+| 16 | 원본 재정리 대신 **하드링크 트리**로 영화/TV/뮤비 분리 | 맨 위에 1,100여 개 회차 파일이 영화와 섞여 있어 폴더 지정만으로는 분리 불가. NAS의 Plex 등이 같은 원본을 쓰므로 이동·이름변경 금지. 같은 btrfs 공유폴더라 하드링크는 용량 0, `.` 폴더라 Plex·DSM 색인 제외 | 원본을 직접 정리하게 되면 트리 대신 원본 폴더를 마운트 |
+| 17 | 트리 루트를 별도 CIFS 경로(`video/.jellyfin`)로 마운트 | 컨테이너 경로에 `.`이 없어 Jellyfin 숨김 경로 규칙과 무관 | — |
 
 ## 남은 작업
 - [ ] 관리자 PowerShell에서 `network.ps1` 실행(방화벽 규칙)
 - [x] 초기 마법사 (관리자 계정) — 로컬 라이브러리 4개는 미등록
 - [x] NAS `video` 공유폴더 연결 (2026-12-07)
-- [ ] NAS 동영상 정리: 드라마·다큐를 별도 폴더로 → TV 라이브러리 분리
+- [x] TV·뮤직비디오 라이브러리 분리 (하드링크 트리, 2026-12-07)
+- [ ] `register-sync-task.ps1` 실행 (매일 sync)
 - [ ] 외장 HDD 연결 → 드라이브 문자 M: 고정 → `install.ps1 -MediaRoot M:\Media`
 - [ ] Galaxy S23 LAN / Tailnet 재생 테스트, Direct Play·CPU 사용률 측정
 - [ ] 백업 작업 스케줄(작업 스케줄러 또는 n8n), 백업 대상을 별도 디스크로
