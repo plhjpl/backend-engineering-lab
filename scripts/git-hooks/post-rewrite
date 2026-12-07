@@ -1,0 +1,5 @@
+#!/bin/sh
+# amend·rebase로 커밋 해시가 바뀌면 변경 노트의 해시도 바꾼다(보완 내용 유지).
+top=$(git rev-parse --show-toplevel)
+python3 "$top/scripts/change-note.py" --rewrite 2>>"$(git rev-parse --git-dir)/change-note.log" || true
+exit 0
