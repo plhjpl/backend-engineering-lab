@@ -91,3 +91,13 @@ services:
       timeout: 10s
       retries: 3
       start_period: 1m
+
+  # Cloudflare 로 막힌 인덱서(EZTV·1337x 등)용 프록시. Prowlarr 설정 > Indexers > Proxies 에서
+  # http://flaresolverr:8191 로 등록하고 태그로 해당 인덱서에만 적용한다. 외부 포트는 열지 않는다.
+  flaresolverr:
+    image: ghcr.io/flaresolverr/flaresolverr:latest
+    container_name: flaresolverr
+    restart: unless-stopped
+    environment:
+      TZ: Asia/Seoul
+      LOG_LEVEL: info

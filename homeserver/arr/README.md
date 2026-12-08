@@ -35,7 +35,10 @@ DS 의 기본 대상 폴더는 `arr/downloads`.
 3. **하드링크가 아니라 "이동"되고 시딩 안 됨** — DS 의 BT 공유비율 도달(%)이 0 이면 완료 즉시 작업이 끝나 Radarr 가 이동+작업 제거를 한다.
    0 이 아닌 값(예: 100)으로 두면 시딩 중 하드링크(`find -printf '%n'` 링크 수 2).
 4. **Jellyfin 라이브러리가 비어 보임** — 위 알림 경로 불일치. 15분 스캔 주기로 해결.
-5. **EZTV·1337x** 는 Cloudflare 때문에 FlareSolverr 가 필요(미설치). 한국 콘텐츠는 공개 인덱서로 부족해 비공개 트래커(초대) 필요.
+5. **EZTV·1337x** 는 Cloudflare 때문에 FlareSolverr 가 필요 → compose 에 `flaresolverr` 서비스 추가(포트 미공개).
+   Prowlarr 설정 > 인덱서 > 프록시 에 FlareSolverr(`http://flaresolverr:8191/`, 태그 `flaresolverr`)를 등록하고 EZTV 에 같은 태그를 붙여 Sonarr 로 동기화 확인.
+   1337x 는 저장 단계에서 응답이 없어(Cloudflare 통과 실패) 보류. 한국 콘텐츠는 공개 인덱서로 부족해 비공개 트래커(초대) 필요.
+6. **DSM 프로젝트 중지·정리가 적용되지 않음** — 새 서비스는 root 로 `cd /volume1/docker/arr && docker compose up -d <서비스>` 를 작업 스케줄러(트리거된 작업)에서 실행해 반영.
 
 ## 검증 결과 (2026-12-08)
 
