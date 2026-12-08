@@ -1,0 +1,93 @@
+# NAS(Synology Container Manager) 프로젝트 "arr" — Prowlarr / Sonarr / Radarr / Jellyseerr
+# 위치: /volume1/docker/arr/docker-compose.yml  (같은 폴더에 .env — PUID/PGID)
+#
+# 공유폴더 /volume1/arr 하나를 /data 로 통째로 마운트한다.
+#   /data/downloads  Download Station 이 받는 곳
+#   /data/movies     Radarr 가 정리하는 곳
+#   /data/tv         Sonarr 가 정리하는 곳
+# downloads 와 movies/tv 가 같은 볼륨·같은 마운트라 하드링크가 되고, 시딩을 유지한 채 정리된다.
+# 관리 화면(9696/8989/7878/5055)은 로그인(Authentication: Forms)을 켜고, DSM 방화벽으로 LAN/Tailscale 만 허용할 것.
+
+services:
+  prowlarr:
+    image: lscr.io/linuxserver/prowlarr:latest
+    container_name: prowlarr
+    restart: unless-stopped
+    environment:
+      PUID: ${PUID:-1026}
+      PGID: ${PGID:-100}
+      TZ: Asia/Seoul
+      UMASK: "002"
+    volumes:
+      - /volume1/docker/arr/prowlarr:/config
+    ports:
+      - "9696:9696"
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:9696/ping"]
+      interval: 1m
+      timeout: 10s
+      retries: 3
+      start_period: 1m
+
+  sonarr:
+    image: lscr.io/linuxserver/sonarr:latest
+    container_name: sonarr
+    restart: unless-stopped
+    environment:
+      PUID: ${PUID:-1026}
+      PGID: ${PGID:-100}
+      TZ: Asia/Seoul
+      UMASK: "002"
+    volumes:
+      - /volume1/docker/arr/sonarr:/config
+      - /volume1/arr:/data
+    ports:
+      - "8989:8989"
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:8989/ping"]
+      interval: 1m
+      timeout: 10s
+      retries: 3
+      start_period: 1m
+
+  radarr:
+    image: lscr.io/linuxserver/radarr:latest
+    container_name: radarr
+    restart: unless-stopped
+    environment:
+      PUID: ${PUID:-1026}
+      PGID: ${PGID:-100}
+      TZ: Asia/Seoul
+      UMASK: "002"
+    volumes:
+      - /volume1/docker/arr/radarr:/config
+      - /volume1/arr:/data
+    ports:
+      - "7878:7878"
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:7878/ping"]
+      interval: 1m
+      timeout: 10s
+      retries: 3
+      start_period: 1m
+
+  # 목록(인기·검색)을 보고 "요청"하는 화면. Jellyfin 계정으로 로그인한다.
+  jellyseerr:
+    image: ghcr.io/seerr-team/seerr:latest
+    container_name: jellyseerr
+    restart: unless-stopped
+    init: true
+    user: "${PUID:-1026}:${PGID:-100}"
+    environment:
+      TZ: Asia/Seoul
+      LOG_LEVEL: info
+    volumes:
+      - /volume1/docker/arr/jellyseerr:/app/config
+    ports:
+      - "5055:5055"
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:5055/api/v1/status"]
+      interval: 1m
+      timeout: 10s
+      retries: 3
+      start_period: 1m
