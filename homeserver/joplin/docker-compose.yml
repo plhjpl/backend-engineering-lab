@@ -1,0 +1,64 @@
+# Joplin Server on Synology DS218+ (Container Manager)
+# 위치: /volume1/docker/joplin  (NAS)
+# 접근: tailscale serve https://<nas>.ts.net:22300 -> 127.0.0.1:22301
+name: joplin
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: joplin-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DATABASE}
+    volumes:
+      - joplin_pgdata:/var/lib/postgresql/data   # NAS 로컬 디스크(@docker), 네트워크 FS 아님
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DATABASE}"]
+      interval: 30s
+      timeout: 5s
+      retries: 5
+    mem_limit: 256m
+
+  app:
+    image: joplin/server:3.7.6
+    container_name: joplin-server
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:22301:22300"   # tailnet에는 tailscale serve(HTTPS)로만 노출
+    environment:
+      APP_PORT: 22300
+      APP_BASE_URL: ${APP_BASE_URL}
+      DB_CLIENT: pg
+      POSTGRES_HOST: db
+      POSTGRES_PORT: 5432
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DATABASE: ${POSTGRES_DATABASE}
+    mem_limit: 768m
+
+  backup:
+    image: postgres:16-alpine
+    container_name: joplin-backup
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      TZ: Asia/Seoul
+      BACKUP_HOUR: 3
+      KEEP_DAYS: 14
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DATABASE: ${POSTGRES_DATABASE}
+    volumes:
+      - ./backup:/backup
+      - ./scripts/backup-loop.sh:/backup-loop.sh:ro
+    entrypoint: ["sh", "/backup-loop.sh"]
+    mem_limit: 128m
+
+volumes:
+  joplin_pgdata:
