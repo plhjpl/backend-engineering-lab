@@ -22,7 +22,8 @@ DOCKER_WIN=${DOCKER_WIN:-docker.exe}               # compose 는 Windows docker 
 NAS_MNT=/media/nas                                # 컨테이너 안 마운트 지점 (= NAS video/.jellyfin)
 # 라이브러리: 이름|collectionType|컨테이너 경로
 LIBS=("NAS 영화|movies|$NAS_MNT/movies" "NAS TV|tvshows|$NAS_MNT/tv" "NAS 뮤직비디오|musicvideos|$NAS_MNT/musicvideos"
-      "NAS 음악|music|/media/nas-music")
+      "NAS 음악|music|/media/nas-music"
+      "arr 영화|movies|/media/arr/movies" "arr TV|tvshows|/media/arr/tv")
 LEGACY_LIBS=("NAS 동영상")                         # 하드링크 트리 이전의 통합 라이브러리 → library 실행 시 삭제
 SYNC_LOG="$DEPLOY/logs/nas-tree-sync.log"
 SSH_OPTS=(-o BatchMode=yes -o ConnectTimeout=10 -o LogLevel=ERROR)

@@ -46,6 +46,13 @@ services:
         source: nas_music
         target: /media/nas-music
         read_only: true
+      # Synology NAS //<NAS>/arr -> /media/arr/{movies,tv} (읽기 전용, Sonarr/Radarr 가 정리한 결과)
+      # 주의: NAS 에 공유폴더 arr 와 jellyfin 읽기 권한을 먼저 만든 뒤 deploy 할 것.
+      #       공유가 없으면 CIFS 마운트 실패로 Jellyfin 컨테이너가 시작되지 않는다.
+      - type: volume
+        source: nas_arr
+        target: /media/arr
+        read_only: true
     healthcheck:
       test: ["CMD", "curl", "-fsS", "http://localhost:8096/health"]
       interval: 1m
@@ -93,4 +100,10 @@ volumes:
     driver_opts:
       type: cifs
       device: "//${NAS_SMB_HOST:?NAS_SMB_HOST}/${NAS_MUSIC_SHARE:-music}"
+      o: "username=${NAS_SMB_USER:-jellyfin},password=${NAS_SMB_PASS:?NAS_SMB_PASS},vers=3.0,ro,uid=0,gid=0,file_mode=0444,dir_mode=0555,iocharset=utf8,noserverino"
+  nas_arr:
+    driver: local
+    driver_opts:
+      type: cifs
+      device: "//${NAS_SMB_HOST:?NAS_SMB_HOST}/${NAS_ARR_SHARE:-arr}"
       o: "username=${NAS_SMB_USER:-jellyfin},password=${NAS_SMB_PASS:?NAS_SMB_PASS},vers=3.0,ro,uid=0,gid=0,file_mode=0444,dir_mode=0555,iocharset=utf8,noserverino"
