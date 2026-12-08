@@ -59,6 +59,24 @@ scripts/nas-video.sh library   # NAS 영화(movies)/NAS TV(tvshows)/NAS 뮤직�
 scripts/nas-video.sh status    # 마운트·라이브러리·스캔 상태
 ```
 
+### 부팅 시 NAS 마운트 실패 → 자동 기동 (2026-12-07)
+
+재부팅 때 Docker 가 Tailscale 연결보다 먼저 뜨면 CIFS 마운트가 `operation now in progress`(연결 시간 초과)로 실패하고
+컨테이너가 `Exited (255)` 로 남는다. `unless-stopped` 는 마운트 실패를 재시도하지 않아 그대로 꺼져 있고,
+Tailscale Serve(`https://<호스트>.ts.net:8443` → `127.0.0.1:8096`)가 **HTTP 502** 를 낸다.
+
+`scripts/jf_watch.py` 를 WSL `~/nucbox-health/` 에 두고, 10분마다 도는 Windows 작업 `DC Remote Watchdog`
+(`dc_watch.py`)의 끝에서 호출한다.
+- 꺼진 원인이 마운트 오류(`State.Error`) 또는 비정상 종료(ExitCode ≠ 0·143)일 때만 `docker start` — 직접 `docker stop` 한 경우는 그대로 둔다.
+- NAS SMB(445) 가 안 닿으면 기다리고, 30분 넘게 못 띄우면 카톡 1회. 자동 기동 성공 시 카톡 1회.
+- 로그 `~/nucbox-health/jf-watch.log`, 헬스체크 행 `jf-autostart-fail`.
+
+```bash
+python3 -I ~/nucbox-health/jf_watch.py --dry-run           # 판정만 (기동·카톡 없음)
+docker inspect jellyfin --format '{{json .State}}'         # Error 에 mount 실패 메시지가 있는지
+tail ~/nucbox-health/jf-watch.log
+```
+
 | 파일 | 역할 |
 |---|---|
 | `docker-compose.yml` | `nas_jellyfin` CIFS 볼륨(`//NAS/video/.jellyfin`, `vers=3.0,ro`) → `/media/nas` |
@@ -121,12 +139,14 @@ python3 -I scripts/library-report.py --out /tmp/report.md   # 스캔 끝난 뒤
 | 17 | 트리 루트를 별도 CIFS 경로(`video/.jellyfin`)로 마운트 | 컨테이너 경로에 `.`이 없어 Jellyfin 숨김 경로 규칙과 무관 | — |
 | 19 | 라디오는 M3U 튜너 + 자체 중계기(`radio-proxy`) | KBS·MBC·SBS·CPBC 는 유효기간 있는 토큰 주소라 고정 M3U 로는 끊김. 중계기가 재생 때마다 발급, 매시간 점검해 죽은 채널 제외 | 방송사 API 변경 시 `/health` 503 → 수정 |
 | 18 | 음악은 `music` 공유폴더를 원본 그대로 별도 볼륨으로 | 음악 라이브러리는 태그 기반이라 폴더 정리가 불필요. 볼륨을 나눠 공유폴더별 권한·장애를 분리 | NAS 불통 시 볼륨이 하나 더 늘어 기동 실패 조건도 같음 |
+| 20 | 부팅 시 마운트 실패는 기존 10분 감시 작업에 `jf_watch.py` 를 붙여 자동 `docker start` | `unless-stopped` 가 마운트 실패를 재시도하지 않음. Docker Desktop 기동 순서를 Tailscale 뒤로 미루는 것은 Windows 에서 보장하기 어렵고, 새 예약 작업을 늘리지 않으려고 기존 Watchdog 에 붙임. NAS 가 닿을 때만 시작해 헛시도 방지 | NAS 장애가 길어지면 카톡으로 알림 → 잦으면 ADR 11 대안(로컬·NAS 컨테이너 분리) |
 
 ## 남은 작업
 - [ ] 관리자 PowerShell에서 `network.ps1` 실행(방화벽 규칙)
 - [x] 초기 마법사 (관리자 계정) — 로컬 라이브러리 4개는 미등록
 - [x] NAS `video` 공유폴더 연결 (2026-12-07)
 - [x] TV·뮤직비디오 라이브러리 분리 (하드링크 트리, 2026-12-07)
+- [x] 부팅 시 NAS 마운트 실패 자동 기동 (`jf_watch.py`, 2026-12-07)
 - [ ] `register-sync-task.ps1` 실행 (매일 sync)
 - [ ] 외장 HDD 연결 → 드라이브 문자 M: 고정 → `install.ps1 -MediaRoot M:\Media`
 - [ ] Galaxy S23 LAN / Tailnet 재생 테스트, Direct Play·CPU 사용률 측정
